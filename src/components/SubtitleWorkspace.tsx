@@ -582,7 +582,7 @@ export function SubtitleWorkspace({
         const contextEntries: SubtitleEntry[] = [];
         const includedContextSeqs = new Set(batchSlice.map((e) => e.sequence));
         for (const item of batchSlice) {
-          for (const offset of [-2, -1, 1, 2]) {
+          for (const offset of [-4, -3, -2, -1, 1, 2, 3, 4]) {
             const neighbor = entriesBySeq.get(item.sequence + offset);
             if (neighbor && !includedContextSeqs.has(neighbor.sequence)) {
               contextEntries.push(neighbor);

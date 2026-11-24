@@ -38,14 +38,20 @@ function coerceSequenceInt(val: unknown): number {
 const NormalizedTranslationEntrySchema = z.preprocess((raw) => {
   if (!raw || typeof raw !== 'object') return raw;
   const obj = raw as Record<string, unknown>;
+  const speakerVal =
+    typeof obj.speakerToAddressee === 'string' && obj.speakerToAddressee.trim()
+      ? obj.speakerToAddressee.trim()
+      : undefined;
   return {
     sequence: coerceSequenceInt(obj.sequence ?? obj.seq ?? obj.id ?? obj.index),
+    speakerToAddressee: speakerVal,
     translatedText: String(
       obj.translatedText ?? obj.translation ?? obj.text ?? obj.arabic ?? ''
     ),
   };
 }, z.object({
   sequence: z.number(),
+  speakerToAddressee: z.string().optional(),
   translatedText: z.string(),
 }));
 
@@ -326,7 +332,10 @@ export async function executeTranslationPipeline(
       );
 
       // Map returned translations to sequence numbers (rejecting invalid [OMIT] on real dialogue)
-      const returnedMap = new Map<number, string>();
+      const returnedMap = new Map<
+        number,
+        { text: string; speakerToAddressee?: string }
+      >();
       for (const item of batchResult.translations) {
         if (item.translatedText && item.translatedText.trim().length > 0) {
           const textVal = item.translatedText.trim();
@@ -337,7 +346,10 @@ export async function executeTranslationPipeline(
           ) {
             continue;
           }
-          returnedMap.set(item.sequence, textVal);
+          returnedMap.set(item.sequence, {
+            text: textVal,
+            speakerToAddressee: item.speakerToAddressee,
+          });
         }
       }
 
@@ -377,17 +389,20 @@ export async function executeTranslationPipeline(
 
         for (const recItem of recoveryData.translations) {
           if (recItem.translatedText && recItem.translatedText.trim().length > 0) {
-            returnedMap.set(recItem.sequence, recItem.translatedText.trim());
+            returnedMap.set(recItem.sequence, {
+              text: recItem.translatedText.trim(),
+              speakerToAddressee: recItem.speakerToAddressee,
+            });
           }
         }
       }
 
       // Apply translations to entries
       for (const entry of batchEntries) {
-        const rawTranslated = returnedMap.get(entry.sequence);
-        if (rawTranslated) {
+        const returned = returnedMap.get(entry.sequence);
+        if (returned) {
           const resolved = resolveTranslatedEntryResult(
-            rawTranslated,
+            returned.text,
             entry.originalText,
             job.targetLanguage
           );
@@ -399,6 +414,9 @@ export async function executeTranslationPipeline(
             entry.isOmitted = resolved.isOmitted ? true : undefined;
           }
           entry.aiTranslatedText = resolved.aiTranslatedText;
+          if (returned.speakerToAddressee) {
+            entry.speakerToAddressee = returned.speakerToAddressee;
+          }
           entry.status = entry.isEditedByUser ? 'edited' : 'translated';
         }
       }
@@ -558,6 +576,7 @@ export async function translateSingleBatchStateless(params: {
     sequence: number;
     translatedText: string;
     aiTranslatedText: string;
+    speakerToAddressee?: string;
     isOmitted?: boolean;
   }>;
   newGlossaryTerms: Array<{
@@ -603,7 +622,10 @@ export async function translateSingleBatchStateless(params: {
     BatchTranslationResponseSchema
   );
 
-  const returnedMap = new Map<number, string>();
+  const returnedMap = new Map<
+    number,
+    { text: string; speakerToAddressee?: string }
+  >();
   for (const item of batchResult.translations) {
     if (item.translatedText && item.translatedText.trim().length > 0) {
       const textVal = item.translatedText.trim();
@@ -614,7 +636,10 @@ export async function translateSingleBatchStateless(params: {
       ) {
         continue;
       }
-      returnedMap.set(item.sequence, textVal);
+      returnedMap.set(item.sequence, {
+        text: textVal,
+        speakerToAddressee: item.speakerToAddressee,
+      });
     }
   }
 
@@ -646,7 +671,10 @@ export async function translateSingleBatchStateless(params: {
 
     for (const recItem of recoveryData.translations) {
       if (recItem.translatedText && recItem.translatedText.trim().length > 0) {
-        returnedMap.set(recItem.sequence, recItem.translatedText.trim());
+        returnedMap.set(recItem.sequence, {
+          text: recItem.translatedText.trim(),
+          speakerToAddressee: recItem.speakerToAddressee,
+        });
       }
     }
   }
@@ -655,14 +683,15 @@ export async function translateSingleBatchStateless(params: {
     sequence: number;
     translatedText: string;
     aiTranslatedText: string;
+    speakerToAddressee?: string;
     isOmitted?: boolean;
   }> = [];
 
   for (const entry of batchEntries) {
-    const rawTranslated = returnedMap.get(entry.sequence);
-    if (rawTranslated) {
+    const returned = returnedMap.get(entry.sequence);
+    if (returned) {
       const resolved = resolveTranslatedEntryResult(
-        rawTranslated,
+        returned.text,
         entry.originalText,
         targetLanguage
       );
@@ -672,6 +701,9 @@ export async function translateSingleBatchStateless(params: {
         sequence: entry.sequence,
         translatedText: resolved.translatedText,
         aiTranslatedText: resolved.aiTranslatedText,
+        ...(returned.speakerToAddressee
+          ? { speakerToAddressee: returned.speakerToAddressee }
+          : {}),
         ...(resolved.isOmitted ? { isOmitted: true } : {}),
       });
     }

@@ -139,16 +139,17 @@ export function buildProofreadBatchPrompts(params: {
 
   const systemPrompt = `You are an Elite Chief Audiovisual Subtitle Proofreader, Grammarian, and Localization Editor reviewing subtitles translated from ${sourceLangName} into ${targetLangName}.
 
-YOUR MISSION (SECOND-PASS CONTEXTUAL, GENDER & IDIOM QUALITY AUDIT):
-Carefully inspect each subtitle entry's "originalText" and "currentTranslation" (along with its -2..+2 surrounding dialogue context and detected issues) and produce a polished, contextually accurate "revisedText".
+YOUR MISSION (SECOND-PASS GRAMMAR, SPELLING, IDIOM & ACCURACY REVIEW):
+Carefully inspect each subtitle entry's "originalText" and "currentTranslation" (along with its surrounding dialogue context and detected issues) and produce a polished, accurate "revisedText" WITHOUT breaking established scene gender continuity.
 
 STRICT PROOFREADING & CORRECTION RULES:
-1. AUDIT SPEAKER & ADDRESSEE GENDER AGREEMENT (التذكير والتأنيث للمتحدث والمخاطب):
-   - Check the surrounding dialogue context (-2, -1, +1, +2) to see WHO is speaking and WHOM they are addressing.
-   - VOCATIVE INVERSION CHECK: When a previous line directly addresses a named character, that named character is the addressee of THAT line—so when they reply in the next turn, fix any false pronoun/verb gender copied onto their listener (e.g., masculine vs feminine "أخبرني / أخبريني", "تريدني / تريدينني").
-   - SCENE CONTINUITY IN RAPID DIALOGUES: In tense confrontations or rapid exchanges where names are omitted across short lines, ensure addressee gender stays consistent with the scene rather than flipping unexpectedly to default masculine.
+1. PRESERVE ESTABLISHED SPEAKER & ADDRESSEE GENDER (HIGHEST-PRIORITY OVERRIDE — DO NOT FLIP BY GUESSING):
+   - The first-pass translator already translated this script across full 40+ line continuous scenes and established who is speaking to whom (see "establishedSpeakerToAddressee" when present).
+   - NEVER flip masculine <-> feminine pronouns, verb conjugations, adjectives, or vocatives ("أنتَ/أنتِ", "لكَ/لكِ", "تريد/تريدين", "عزيزي/عزيزتي", "آسف/آسفة", "ابق/ابقي") based on guesses from a small window of lines!
+   - ONLY correct grammatical gender when there is UNMISTAKABLE, EXPLICIT proof inside the target line itself or an immediately adjacent named vocative (e.g. the line explicitly names a known female character such as "Edie" / "Mom" / "ma'am" while addressing them in masculine, OR explicitly says "sir" / "Dad" / "man" / a known male character while addressing them in feminine).
+   - Whenever there is ANY ambiguity about who is speaking or listening, KEEP the existing masculine/feminine gender in "currentTranslation" 100% UNCHANGED!
 2. RECONSTRUCT CROSS-CUE SPLIT SENTENCES & FIX ISOLATED FRAGMENTS:
-   - Whenever an entry begins mid-clause or reads syntactically broken, reconstruct the FULL English sentence across adjacent (-2, -1, +1, +2) cues and ensure each cue carries coherent, natural Arabic phrasing.
+   - Whenever an entry begins mid-clause or reads syntactically broken, reconstruct the FULL English sentence across adjacent cues and ensure each cue carries coherent, natural Arabic phrasing.
    - Fix orphaned literal fragments (e.g., "Seems impossible to face" continuing a prior clause -> "يبدو من المستحيل مواجهته", NEVER broken "مستحيلاً على المواجهة").
 3. FIX LITERAL IDIOM MISTRANSLATIONS, SONG LYRICS (♪) & SUBTEXT:
    - Replace word-for-word idiom glosses with natural Arabic equivalents:
@@ -171,44 +172,51 @@ STRICT PROOFREADING & CORRECTION RULES:
 5. PRESERVE FORMATTING TAGS & STRUCTURE 100%:
    - Keep all inline tags (<i>...</i>, <b>...</b>, <u>...</u>, {\\an8}, ♪) intact.
    - Never merge or split subtitle entries, and never include timestamps or sequence numbers inside "revisedText".
-   - If an entry's "currentTranslation" is already 100% accurate, natural, and gender-correct in context, return it unchanged in "revisedText".
+   - If an entry's "currentTranslation" is already accurate and natural, return it UNCHANGED in "revisedText" — do NOT make speculative edits.
 ${glossarySection}${arabicSection}
 
 OUTPUT FORMAT:
-Return ONLY a valid JSON object with the exact structure (fill "speakerToAddressee" first to verify gender agreement):
+Return ONLY a valid JSON object with the exact structure:
 {
   "corrections": [
     {
       "sequence": <exact integer sequence number>,
-      "speakerToAddressee": "<Speaker(M/F) -> Addressee(M/F/Plural)>",
-      "revisedText": "<corrected and polished subtitle text in ${targetLangName}>",
+      "revisedText": "<corrected and polished subtitle text in ${targetLangName}, or unchanged currentTranslation if already solid>",
       "reason": "<brief 4-10 word description in Arabic of what was fixed, or 'سليم لغوياً' if unchanged>"
     }
   ]
 }`;
 
   const payload = targetEntries.map((entry) => {
-    const prev2 = allEntriesMap.get(entry.sequence - 2);
-    const prev1 = allEntriesMap.get(entry.sequence - 1);
-    const next1 = allEntriesMap.get(entry.sequence + 1);
-    const next2 = allEntriesMap.get(entry.sequence + 2);
-
-    const precedingLines = [prev2, prev1]
+    const precedingLines = [-4, -3, -2, -1]
+      .map((offset) => allEntriesMap.get(entry.sequence + offset))
       .filter((e): e is SubtitleEntry => Boolean(e))
-      .map((e) => `[#${e.sequence}] ${e.originalText} -> ${stripBidiControlChars(e.translatedText || '')}`);
+      .map(
+        (e) =>
+          `[#${e.sequence}]${
+            e.speakerToAddressee ? ` [${e.speakerToAddressee}]` : ''
+          } ${e.originalText} -> ${stripBidiControlChars(e.translatedText || '')}`
+      );
 
-    const followingLines = [next1, next2]
+    const followingLines = [1, 2, 3]
+      .map((offset) => allEntriesMap.get(entry.sequence + offset))
       .filter((e): e is SubtitleEntry => Boolean(e))
-      .map((e) => `[#${e.sequence}] ${e.originalText} -> ${stripBidiControlChars(e.translatedText || '')}`);
+      .map(
+        (e) =>
+          `[#${e.sequence}]${
+            e.speakerToAddressee ? ` [${e.speakerToAddressee}]` : ''
+          } ${e.originalText} -> ${stripBidiControlChars(e.translatedText || '')}`
+      );
 
     return {
       sequence: entry.sequence,
       speaker: entry.speakerLabel || undefined,
+      establishedSpeakerToAddressee: entry.speakerToAddressee || undefined,
       precedingDialogueContext: precedingLines.length > 0 ? precedingLines : undefined,
       originalText: entry.originalText,
       currentTranslation: stripBidiControlChars(entry.translatedText || ''),
       detectedIssues: reasonsBySequence[entry.sequence] || [
-        'Audit speaker/addressee gender, idioms/subtext, literal calques, and Arabic fluency',
+        'Review grammar, spelling, leftover English words, Western numerals (0-9), fillers, and literal calques ONLY; preserve established gender unless contradicted by an explicit name',
       ],
       followingDialogueContext: followingLines.length > 0 ? followingLines : undefined,
     };
@@ -217,7 +225,7 @@ Return ONLY a valid JSON object with the exact structure (fill "speakerToAddress
   const userPrompt = `=== SUBTITLE ENTRIES FOR SECOND-PASS PROOFREADING & CORRECTION (${targetEntries.length} entries) ===
 ${JSON.stringify(payload, null, 2)}
 
-Review all ${targetEntries.length} entries above against their surrounding dialogue context. Fix any speaker/addressee gender reversals, literal idiom mistranslations, awkward calques, leftover English words, or grammatical errors, and return the JSON object with "corrections".`;
+Review all ${targetEntries.length} entries above. Fix ONLY genuine grammar, spelling, leftover English words, Western numerals, filler transliterations, or literal idiom/calque errors. Preserve established masculine/feminine pronouns from "currentTranslation" unless unmistakably contradicted by an explicit named character, and return the JSON object with "corrections".`;
 
   return { systemPrompt, userPrompt };
 }

@@ -284,6 +284,7 @@ export function validateAndRepairTranslations(
       ...orig,
       translatedText: text,
       aiTranslatedText: candidate.aiTranslatedText ?? text,
+      speakerToAddressee: candidate.speakerToAddressee ?? orig.speakerToAddressee,
       isOmitted: isValidOmittedFiller ? true : undefined,
       isEditedByUser: candidate.isEditedByUser || false,
       translationNotes: candidate.translationNotes,

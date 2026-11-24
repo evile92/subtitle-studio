@@ -1641,4 +1641,85 @@ Nations and high ambitions.
     assert.ok(proofreadPrompt.includes('0–9'));
     assert.ok(proofreadPrompt.includes(OMITTED_SUBTITLE_TOKEN));
   });
+
+  it('Test 18: Proofreader protects Stage-1 established gender, carries wider context, and persists speakerToAddressee', () => {
+    const dialogueSrt = `1
+00:00:01,000 --> 00:00:03,000
+Edie, listen to me.
+
+2
+00:00:03,500 --> 00:00:05,000
+I'm listening.
+
+3
+00:00:05,500 --> 00:00:07,000
+You don't understand.
+
+4
+00:00:07,500 --> 00:00:09,000
+Then explain it.
+
+5
+00:00:09,500 --> 00:00:11,000
+Are you OK?
+
+6
+00:00:11,500 --> 00:00:13,000
+I'm fine.
+`;
+    const entries = parseSrtContent(dialogueSrt, 'gender-lock.srt').entries;
+    entries[0].translatedText = 'إيدي، اسمعيني.';
+    entries[0].speakerToAddressee = 'Tom(M) -> Edie(F)';
+    entries[1].translatedText = 'أنا أستمع.';
+    entries[1].speakerToAddressee = 'Edie(F) -> Tom(M)';
+    entries[2].translatedText = 'أنتِ لا تفهمين.';
+    entries[2].speakerToAddressee = 'Tom(M) -> Edie(F)';
+    entries[3].translatedText = 'إذاً اشرح الأمر.';
+    entries[3].speakerToAddressee = 'Edie(F) -> Tom(M)';
+    entries[4].translatedText = 'هل أنتِ بخير؟';
+    entries[4].speakerToAddressee = 'Tom(M) -> Edie(F)';
+    entries[5].translatedText = 'أنا بخير.';
+    entries[5].speakerToAddressee = 'Edie(F) -> Tom(M)';
+
+    // 1. Batch prompt passes persisted speakerToAddressee into preceding context
+    const nextBatchPrompt = buildBatchTranslationPrompts({
+      batchEntries: [entries[4]],
+      precedingEntries: entries.slice(0, 4),
+      followingEntries: [entries[5]],
+      sourceLanguage: 'en',
+      targetLanguage: 'ar',
+      arabicDialect: 'msa',
+      preferences: DEFAULT_PREFS,
+      glossary: [],
+    });
+    assert.ok(nextBatchPrompt.userPrompt.includes('[Tom(M) -> Edie(F)]'));
+
+    // 2. Validator preserves speakerToAddressee without wiping it out
+    const validated = validateAndRepairTranslations({
+      originalEntries: entries,
+      translatedEntries: entries,
+      glossary: [],
+      sourceLanguage: 'en',
+      targetLanguage: 'ar',
+    });
+    assert.equal(validated.repairedEntries[4].speakerToAddressee, 'Tom(M) -> Edie(F)');
+
+    // 3. Proofreader prompt enforces Gender Lock, drops old gender-audit default trigger, and includes -4..+3 wider context
+    const pr = buildProofreadBatchPrompts({
+      targetEntries: [entries[4]],
+      allEntriesMap: new Map(entries.map((e) => [e.sequence, e])),
+      reasonsBySequence: {},
+      sourceLanguage: 'en',
+      targetLanguage: 'ar',
+      arabicDialect: 'msa',
+      preferences: DEFAULT_PREFS,
+      glossary: [],
+    });
+
+    assert.ok(pr.systemPrompt.includes('PRESERVE ESTABLISHED SPEAKER & ADDRESSEE GENDER'));
+    assert.equal(pr.userPrompt.includes('Audit speaker/addressee gender'), false);
+    assert.ok(pr.userPrompt.includes('"establishedSpeakerToAddressee": "Tom(M) -> Edie(F)"'));
+    // Entry #1 is 4 lines before Entry #5 — verify widened -4 context reaches back to "Edie, listen to me."
+    assert.ok(pr.userPrompt.includes('Edie, listen to me.'));
+  });
 });

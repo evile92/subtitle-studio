@@ -185,7 +185,9 @@ Return ONLY a valid JSON object with the following structure (always fill "speak
         precedingEntries
           .map(
             (e) =>
-              `[#${e.sequence}] Original: ${JSON.stringify(e.originalText)}${
+              `[#${e.sequence}]${
+                e.speakerToAddressee ? ` [${e.speakerToAddressee}]` : ''
+              } Original: ${JSON.stringify(e.originalText)}${
                 e.translatedText
                   ? ` | Already Translated: ${JSON.stringify(stripBidiControlChars(e.translatedText))}`
                   : ''

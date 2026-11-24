@@ -46,6 +46,7 @@ export interface SubtitleEntry {
   // Translation state
   translatedText?: string;       // Current active translation (either AI or user-edited)
   aiTranslatedText?: string;     // Original AI-generated translation (kept so user can restore)
+  speakerToAddressee?: string;   // Established Stage-1 speaker/addressee gender mapping (e.g. "Tom(M) -> Edie(F)")
   isEditedByUser?: boolean;      // True if manually edited by the user
   translationNotes?: string;     // Optional translator note / context note from AI
   warnings?: string[];           // Entry-specific QA warnings if any

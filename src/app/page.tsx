@@ -450,6 +450,7 @@ export default function HomePage() {
             sequence: number;
             translatedText: string;
             aiTranslatedText?: string;
+            speakerToAddressee?: string;
             isOmitted?: boolean;
           }>) {
             const targetEntry = entryMap.get(item.sequence);
@@ -460,6 +461,9 @@ export default function HomePage() {
               }
               targetEntry.aiTranslatedText =
                 item.aiTranslatedText || item.translatedText;
+              if (item.speakerToAddressee) {
+                targetEntry.speakerToAddressee = item.speakerToAddressee;
+              }
               targetEntry.status = targetEntry.isEditedByUser
                 ? 'edited'
                 : 'translated';
