@@ -36,10 +36,19 @@ function hasUnbalancedBrackets(text: string): boolean {
   return roundBalance !== 0 || squareBalance !== 0;
 }
 
+function isSpokenSpeakerTurn(line: string): boolean {
+  if (!/^\s*-\s+\S/.test(line)) return false;
+  const content = line.replace(/^\s*-\s+/, '').trim();
+  if (!content) return false;
+  if (/^\([^)]+\)$/.test(content) || /^\[[^\]]+\]$/.test(content)) return false;
+  if (isStandaloneFillerCandidate(content)) return false;
+  return true;
+}
+
 function hasCollapsedSpeakerTurns(orig: string, trans: string): boolean {
   const origTurns = orig
     .split(/\r?\n/)
-    .filter((line) => /^\s*-\s+\S/.test(line)).length;
+    .filter((line) => isSpokenSpeakerTurn(line)).length;
   if (origTurns < 2) return false;
   const transTurns = trans
     .split(/\r?\n/)
@@ -88,6 +97,8 @@ export function detectEntriesNeedingProofread(
         continue;
       }
       reasons.push('Invalid [OMIT] token on genuine spoken dialogue');
+    } else if (/(?:\[\s*(?:OMIT|SKIP)\s*\]|__(?:OMIT|SKIP)__)/i.test(rawTrans)) {
+      reasons.push('Contains leaked [OMIT] control token');
     }
 
     if (!cleanTrans) {

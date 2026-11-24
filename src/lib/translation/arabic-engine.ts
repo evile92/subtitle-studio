@@ -10,6 +10,11 @@ const RLM = '\u200F'; // Unicode Right-to-Left Mark (U+200F)
 
 export const OMITTED_SUBTITLE_TOKEN = '[OMIT]';
 
+const SINGLE_OMIT_LINE_REGEX =
+  /^\s*(?:[-–—]\s*)?(?:\[\s*(?:OMIT|SKIP)\s*\]|__(?:OMIT|SKIP)__)\s*$/i;
+const HAS_OMIT_TOKEN_REGEX = /(?:\[\s*(?:OMIT|SKIP)\s*\]|__(?:OMIT|SKIP)__)/i;
+const INLINE_OMIT_TOKEN_REGEX = /(?:\[\s*(?:OMIT|SKIP)\s*\]|__(?:OMIT|SKIP)__)/gi;
+
 const PURE_FILLER_TOKEN_REGEX =
   /^(?:u+m+|u+h+|e+r+m*|m{2,}|h+m+|m+h+m+|m+-?h+m+|u+h+-?h+u+h+|u+h+-?u+h+|o+h+|a+h+|e+h+|h+u+h+)$/i;
 
@@ -21,11 +26,65 @@ export function stripBidiControlChars(text: string): string {
 }
 
 /**
- * Checks whether an AI translation output uses the intentional omission marker `[OMIT]`.
+ * Checks whether an AI translation output uses the intentional omission marker `[OMIT]`
+ * across the entire entry (single-line `[OMIT]` or multi-line `- [OMIT]\n- [OMIT]`).
  */
 export function isOmittedSubtitleToken(text?: string): boolean {
   if (!text) return false;
-  return /^\s*(?:\[\s*(?:OMIT|SKIP)\s*\]|__(?:OMIT|SKIP)__)\s*$/i.test(text);
+  const lines = text
+    .replace(/<\/?[a-zA-Z][^>]*>/g, '')
+    .replace(/\{\\[^}]+\}/g, '')
+    .split(/\r?\n/)
+    .map((l) => l.trim())
+    .filter(Boolean);
+  return lines.length > 0 && lines.every((l) => SINGLE_OMIT_LINE_REGEX.test(l));
+}
+
+/**
+ * Removes any leaked sub-line or inline `[OMIT]` / `[SKIP]` control tokens from mixed multi-line
+ * entries (e.g. "- أنت رجل ظريف؟\n- [OMIT]" -> "أنت رجل ظريف؟") so control tokens can never appear
+ * in exported subtitles.
+ */
+export function stripInlineOmitMarkers(text: string): string {
+  if (!text || !HAS_OMIT_TOKEN_REGEX.test(text)) {
+    return text;
+  }
+
+  const rawLines = text.split(/\r?\n/);
+  let droppedOmitLine = false;
+  const keptLines: string[] = [];
+
+  for (const line of rawLines) {
+    const plain = line
+      .replace(/<\/?[a-zA-Z][^>]*>/g, '')
+      .replace(/\{\\[^}]+\}/g, '')
+      .trim();
+
+    if (plain && SINGLE_OMIT_LINE_REGEX.test(plain)) {
+      droppedOmitLine = true;
+      continue;
+    }
+
+    const cleaned = line
+      .replace(INLINE_OMIT_TOKEN_REGEX, '')
+      .replace(/[ \t]{2,}/g, ' ')
+      .trim();
+
+    if (cleaned && !/^[-–—]+$/.test(cleaned)) {
+      keptLines.push(cleaned);
+    } else if (line.trim()) {
+      droppedOmitLine = true;
+    }
+  }
+
+  if (droppedOmitLine && keptLines.length === 1) {
+    keptLines[0] = keptLines[0].replace(
+      /^((?:<[^/][^>]*>|\{\\[^}]+\})*)\s*[-–—]\s+/,
+      '$1'
+    );
+  }
+
+  return keptLines.join('\n').trim();
 }
 
 /**
@@ -174,7 +233,7 @@ ${dialectOption.promptGuidelines}
   * ZERO ENGLISH HESITATION TRANSLITERATIONS (منع تعريب أصوات التردد):
     - NEVER phonetically transliterate English hesitation/filler sounds (um, uh, er, erm, mm, hmm, mm-hmm, uh-huh, oh) into Arabic letters ("أمم"، "أممم"، "مم"، "ممم"، "ممم-همم"، "همم"، "أوه").
     - Inside dialogue sentences: delete empty hesitation sounds ("Um, wait" -> "انتظر"، NOT "أمم، انتظر"), and translate meaningful reactions by intent ("Mm-hmm, yes" -> "أجل، نعم"; "Oh, I see" -> "فهمت").
-    - Standalone filler-only cues (Netflix standard): if an entire cue contains ONLY meaningless noise/hesitation ("Um...", "Uh.", "Mm.", "Hmm...", or empty "Oh."), output exact "${OMITTED_SUBTITLE_TOKEN}" so it stays cleanly omitted on export; if it carries clear communicative meaning, translate the meaning concisely ("Mm-hmm." -> "أجل." / "Oh!" -> "حقاً؟" / "يا إلهي!").
+    - Standalone filler-only cues (Netflix standard): if an entire cue contains ONLY meaningless noise/hesitation ("Um...", "Uh.", "Mm.", "Hmm...", or empty "Oh."), output exact "${OMITTED_SUBTITLE_TOKEN}" so it stays cleanly omitted on export; if it carries clear communicative meaning, translate the meaning concisely ("Mm-hmm." -> "أجل." / "Oh!" -> "حقاً؟" / "يا إلهي!"). NEVER place "${OMITTED_SUBTITLE_TOKEN}" as a sub-line inside a multi-line or two-speaker entry — if one speaker turn is only a filler or sound effect (e.g., "- Uh..." or "- (CHUCKLING)"), drop that turn and output only the spoken dialogue line without "${OMITTED_SUBTITLE_TOKEN}" or a redundant leading "- ".
   * ADULT HUMOR, DOUBLE-ENTENDRES & HONEST SUBTEXT: Preserve playful innuendo, sensual imagery, sarcasm, and earthy slang according to the profanity rule below rather than sanitizing them into vague or misleading euphemisms that flatten or contradict the scene.
   * LEXICAL DISAMBIGUATION IN CONTEXT:
     - Distinguish awkwardness/embarrassment ("cringey" -> "محرج") from disgust ("gross" -> "مقزز").
@@ -238,6 +297,9 @@ export function normalizeArabicSubtitleText(
 
   // Strip accidental markdown code fences if an LLM ever wrapped a single string
   text = text.replace(/^```[a-z]*\s*/i, '').replace(/\s*```$/, '');
+
+  // Remove any leaked sub-line or inline [OMIT] tokens from multi-line/two-speaker entries
+  text = stripInlineOmitMarkers(text);
 
   // Temporarily protect HTML/ASS formatting tags so punctuation normalization never touches them
   const protectedTags: string[] = [];
@@ -375,7 +437,7 @@ export function resolveTranslatedEntryResult(
 
   const normalized = isArabic
     ? normalizeArabicSubtitleText(trimmed, originalText)
-    : preserveOuterFormattingTags(trimmed, originalText);
+    : preserveOuterFormattingTags(stripInlineOmitMarkers(trimmed), originalText);
 
   return {
     translatedText: normalized,

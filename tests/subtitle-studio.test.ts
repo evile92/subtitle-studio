@@ -17,11 +17,13 @@ import {
   OMITTED_SUBTITLE_TOKEN,
   applyArabicRtlBidiFix,
   buildArabicLinguisticInstructions,
+  isOmittedSubtitleToken,
   isStandaloneFillerCandidate,
   normalizeArabicDigitsToWestern,
   normalizeArabicSubtitleText,
   resolveTranslatedEntryResult,
   stripBidiControlChars,
+  stripInlineOmitMarkers,
 } from '@/lib/translation/arabic-engine';
 import { buildAnalysisSystemPrompt } from '@/lib/translation/context-analyzer';
 import {
@@ -1542,6 +1544,57 @@ It is all over now.
     const illegalOmitRes = resolveTranslatedEntryResult(OMITTED_SUBTITLE_TOKEN, 'Where did she go?', 'ar');
     assert.equal(illegalOmitRes.isOmitted, false);
     assert.equal(illegalOmitRes.rejectedInvalidOmit, true);
+
+    // 3b. Leaked "- [OMIT]" / inline [OMIT] sub-lines inside mixed two-speaker cues are stripped cleanly
+    assert.equal(isOmittedSubtitleToken('[OMIT]'), true);
+    assert.equal(isOmittedSubtitleToken('- [OMIT]\n- [OMIT]'), true);
+    assert.equal(isOmittedSubtitleToken('- أنت رجل ظريف؟\n- [OMIT]'), false);
+
+    assert.equal(
+      stripInlineOmitMarkers('- أنت رجل ظريف، أتعلم ذلك؟\n- [OMIT]'),
+      'أنت رجل ظريف، أتعلم ذلك؟'
+    );
+    assert.equal(
+      stripInlineOmitMarkers('- [OMIT]\n- لا يحمل أي مال معه!'),
+      'لا يحمل أي مال معه!'
+    );
+    assert.equal(
+      stripInlineOmitMarkers('<i>- أيعجبكِ؟</i>\n<i>- [OMIT]</i>'),
+      '<i>أيعجبكِ؟</i>'
+    );
+    assert.equal(
+      stripInlineOmitMarkers('- مرحباً.\n- أهلاً.'),
+      '- مرحباً.\n- أهلاً.'
+    );
+    assert.equal(
+      stripBidiControlChars(
+        normalizeArabicSubtitleText(
+          '- أنت رجل ظريف، أتعلم ذلك؟\n- [OMIT]',
+          "- You're a funny man, you know that?\n- (CHUCKLING)"
+        )
+      ),
+      'أنت رجل ظريف، أتعلم ذلك؟'
+    );
+    assert.equal(
+      resolveTranslatedEntryResult('- Wait.\n- [OMIT]', '- Wait.\n- (SIGHS)', 'en').translatedText,
+      'Wait.'
+    );
+
+    const leakedOmitEntries = parseSrtContent(`1
+00:00:01,000 --> 00:00:03,000
+- You're a funny man, you know that?
+- (CHUCKLING)
+
+2
+00:00:04,000 --> 00:00:06,000
+- Uh...
+- He's got no money!
+`).entries;
+    leakedOmitEntries[0].translatedText = '- أنت رجل ظريف، أتعلم ذلك؟\n- [OMIT]';
+    leakedOmitEntries[1].translatedText = 'لا يحمل أي مال!';
+    const omitScan = detectEntriesNeedingProofread(leakedOmitEntries, 'ar');
+    assert.deepEqual(omitScan.sequences, [1]);
+    assert.equal(omitScan.reasonsBySequence[2], undefined);
 
     // 4. Validator & SRT formatter keep validation 100% clean while omitting meaningless filler cues and renumbering 1..N
     const rawSrt = `1
