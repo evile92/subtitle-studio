@@ -57,7 +57,6 @@ interface SubtitleWorkspaceProps {
   onStartNewTranslation: () => void;
   onOpenSettings?: () => void;
   onResumeJob?: () => void;
-  onSwitchDemoDialect?: (dialect: 'msa' | 'egyptian') => void;
 }
 
 type WorkspaceTab = 'editor' | 'preview' | 'context' | 'validation';
@@ -71,7 +70,6 @@ export function SubtitleWorkspace({
   onStartNewTranslation,
   onOpenSettings,
   onResumeJob,
-  onSwitchDemoDialect,
 }: SubtitleWorkspaceProps) {
   const { uiLang, t } = useApp();
   const [activeTab, setActiveTab] = useState<WorkspaceTab>('editor');
@@ -999,38 +997,6 @@ export function SubtitleWorkspace({
                   ? 'معاينة تجريبية جاهزة (بدون مفتاح)'
                   : 'Interactive Pre-Translated Demo'}
               </span>
-              {onSwitchDemoDialect && (
-                <div className="inline-flex items-center rounded-lg bg-white dark:bg-slate-900 border border-indigo-200 dark:border-indigo-800 p-0.5">
-                  {(
-                    [
-                      {
-                        id: 'msa',
-                        label: uiLang === 'ar' ? 'الفصحى المعاصرة' : 'Modern Standard Arabic',
-                      },
-                      {
-                        id: 'egyptian',
-                        label: uiLang === 'ar' ? 'العامية المصرية' : 'Egyptian Arabic',
-                      },
-                    ] as const
-                  ).map((d) => {
-                    const active = (job.arabicDialect || 'msa') === d.id;
-                    return (
-                      <button
-                        key={d.id}
-                        type="button"
-                        onClick={() => onSwitchDemoDialect(d.id)}
-                        className={`px-2.5 py-1 rounded-md text-[11px] font-semibold transition-colors ${
-                          active
-                            ? 'bg-indigo-600 text-white'
-                            : 'text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800'
-                        }`}
-                      >
-                        {d.label}
-                      </button>
-                    );
-                  })}
-                </div>
-              )}
             </div>
             <p className="text-xs sm:text-sm text-indigo-950 dark:text-indigo-200">
               {uiLang === 'ar'

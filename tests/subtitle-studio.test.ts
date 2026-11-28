@@ -1808,31 +1808,29 @@ I'm fine.
     }
   });
 
-  it('Test 20: Pre-translated interactive demo jobs are 100% QA-validated across samples and dialects', () => {
+  it('Test 20: Pre-translated interactive demo jobs are 100% QA-validated across samples in MSA', () => {
     for (const sampleId of ['detective-drama', 'classic-opening'] as const) {
-      for (const dialect of ['msa', 'egyptian'] as const) {
-        const demoJob = buildPreTranslatedDemoJob(sampleId, dialect);
-        assert.equal(demoJob.isDemo, true);
-        assert.equal(demoJob.demoSampleId, sampleId);
-        assert.equal(demoJob.stage, 'completed');
-        assert.equal(demoJob.arabicDialect, dialect);
-        assert.equal(demoJob.translatedCount, demoJob.totalEntries);
-        assert.ok(demoJob.contextProfile);
-        assert.ok(demoJob.glossary.length > 0);
-        assert.ok(demoJob.validationReport);
-        assert.equal(demoJob.validationReport.isFullyValidated, true);
-        assert.equal(demoJob.validationReport.qualityScore, 100);
-        assert.equal(demoJob.validationReport.unresolvedErrorsCount, 0);
-        assert.equal(demoJob.validationReport.unresolvedWarningsCount, 0);
+      const demoJob = buildPreTranslatedDemoJob(sampleId);
+      assert.equal(demoJob.isDemo, true);
+      assert.equal(demoJob.demoSampleId, sampleId);
+      assert.equal(demoJob.stage, 'completed');
+      assert.equal(demoJob.arabicDialect, 'msa');
+      assert.equal(demoJob.translatedCount, demoJob.totalEntries);
+      assert.ok(demoJob.contextProfile);
+      assert.ok(demoJob.glossary.length > 0);
+      assert.ok(demoJob.validationReport);
+      assert.equal(demoJob.validationReport.isFullyValidated, true);
+      assert.equal(demoJob.validationReport.qualityScore, 100);
+      assert.equal(demoJob.validationReport.unresolvedErrorsCount, 0);
+      assert.equal(demoJob.validationReport.unresolvedWarningsCount, 0);
 
-        for (const entry of demoJob.entries) {
-          assert.ok(entry.translatedText && entry.translatedText.trim().length > 0);
-          for (const tag of entry.formattingTags) {
-            assert.ok(
-              entry.translatedText.includes(tag),
-              `Expected tag ${tag} in demo ${sampleId}/${dialect} entry #${entry.sequence}`
-            );
-          }
+      for (const entry of demoJob.entries) {
+        assert.ok(entry.translatedText && entry.translatedText.trim().length > 0);
+        for (const tag of entry.formattingTags) {
+          assert.ok(
+            entry.translatedText.includes(tag),
+            `Expected tag ${tag} in demo ${sampleId} entry #${entry.sequence}`
+          );
         }
       }
     }

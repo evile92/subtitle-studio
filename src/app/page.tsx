@@ -59,7 +59,7 @@ import {
 import { createContextualBatches } from '@/lib/translation/chunker';
 import { validateAndRepairTranslations } from '@/lib/translation/validator';
 import { parseSrtContent } from '@/lib/srt/parser';
-import { buildPreTranslatedDemoJob, type DemoDialect } from '@/lib/demo-jobs';
+import { buildPreTranslatedDemoJob } from '@/lib/demo-jobs';
 import { Navbar } from '@/components/Navbar';
 import { UploadedFileState, UploadZone } from '@/components/UploadZone';
 import { LanguageSelectors } from '@/components/LanguageSelectors';
@@ -636,12 +636,9 @@ export default function HomePage() {
     aiConfig && !aiConfig.isConfigured && !getActiveUserClientAIConfig()
   );
 
-  const handleOpenDemoSample = (
-    sampleId: string = 'detective-drama',
-    dialect: DemoDialect = 'msa'
-  ) => {
+  const handleOpenDemoSample = (sampleId: string = 'detective-drama') => {
     setStartError(null);
-    const demoJob = buildPreTranslatedDemoJob(sampleId, dialect);
+    const demoJob = buildPreTranslatedDemoJob(sampleId);
     setActiveJob(demoJob);
     setActiveView('workspace');
   };
@@ -773,7 +770,7 @@ export default function HomePage() {
                     </p>
                     <button
                       type="button"
-                      onClick={() => handleOpenDemoSample('detective-drama', 'msa')}
+                      onClick={() => handleOpenDemoSample('detective-drama')}
                       className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-semibold bg-indigo-600 hover:bg-indigo-700 text-white shadow-xs transition-colors shrink-0"
                     >
                       <MonitorPlay className="w-3.5 h-3.5 shrink-0" />
@@ -883,7 +880,7 @@ export default function HomePage() {
                 setStartError(null);
               }}
               onClearFile={() => setUploadedFile(null)}
-              onOpenDemoSample={(sampleId) => handleOpenDemoSample(sampleId, 'msa')}
+              onOpenDemoSample={(sampleId) => handleOpenDemoSample(sampleId)}
             />
 
             {/* Step 2 & Step 3: Language & Arabic Variety Selectors */}
@@ -1014,9 +1011,6 @@ export default function HomePage() {
             onStartNewTranslation={() => setActiveView('dashboard')}
             onOpenSettings={() => setSettingsOpen(true)}
             onResumeJob={() => handleResumeJob(activeJob.id)}
-            onSwitchDemoDialect={(dialect) =>
-              handleOpenDemoSample(activeJob.demoSampleId || 'detective-drama', dialect)
-            }
           />
         )}
 
