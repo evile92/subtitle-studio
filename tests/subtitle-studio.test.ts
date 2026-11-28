@@ -44,9 +44,11 @@ import {
 import { deleteJob, getJob, saveJob } from '@/lib/storage/job-store';
 import { UI_TRANSLATIONS } from '@/lib/i18n/translations';
 import { SAMPLE_SUBTITLE_FILES } from '@/lib/sample-subtitles';
+import { buildPreTranslatedDemoJob } from '@/lib/demo-jobs';
 import type { AIProviderAdapter, AIGenerateRequest, AIGenerateResponse } from '@/lib/ai/types';
 import * as providersModule from '@/lib/ai/providers';
 import {
+  ConfigurableAIProviderAdapter,
   extractJsonFromResponse,
   createAdapterFromUserConfig,
   getPublicAIConfigState,
@@ -1774,5 +1776,65 @@ I'm fine.
     assert.ok(pr.userPrompt.includes('"establishedSpeakerToAddressee": "Tom(M) -> Edie(F)"'));
     // Entry #1 is 4 lines before Entry #5 — verify widened -4 context reaches back to "Edie, listen to me."
     assert.ok(pr.userPrompt.includes('Edie, listen to me.'));
+  });
+
+  it('Test 19: Missing API key messages avoid .env.local developer jargon and point to Settings / AI Studio', () => {
+    const adapterMsg = new ConfigurableAIProviderAdapter({
+      provider: 'gemini',
+      apiKey: '',
+    }).getMissingConfigMessage();
+
+    assert.equal(adapterMsg.includes('.env.local'), false);
+    assert.equal(adapterMsg.includes('GEMINI_API_KEY'), false);
+    assert.ok(adapterMsg.includes('Missing API key'));
+    assert.ok(adapterMsg.includes('aistudio.google.com'));
+
+    const prevGeminiKey = process.env.GEMINI_API_KEY;
+    const prevProvider = process.env.AI_PROVIDER;
+    try {
+      process.env.AI_PROVIDER = 'gemini';
+      delete process.env.GEMINI_API_KEY;
+      const publicState = getPublicAIConfigState();
+      assert.equal(publicState.isConfigured, false);
+      assert.ok(publicState.missingConfigMessage);
+      assert.equal(publicState.missingConfigMessage.includes('.env.local'), false);
+      assert.ok(publicState.missingConfigMessage.includes('API key'));
+      assert.ok(publicState.missingConfigMessage.includes('aistudio.google.com'));
+    } finally {
+      if (prevGeminiKey !== undefined) process.env.GEMINI_API_KEY = prevGeminiKey;
+      else delete process.env.GEMINI_API_KEY;
+      if (prevProvider !== undefined) process.env.AI_PROVIDER = prevProvider;
+      else delete process.env.AI_PROVIDER;
+    }
+  });
+
+  it('Test 20: Pre-translated interactive demo jobs are 100% QA-validated across samples and dialects', () => {
+    for (const sampleId of ['detective-drama', 'classic-opening'] as const) {
+      for (const dialect of ['msa', 'egyptian'] as const) {
+        const demoJob = buildPreTranslatedDemoJob(sampleId, dialect);
+        assert.equal(demoJob.isDemo, true);
+        assert.equal(demoJob.demoSampleId, sampleId);
+        assert.equal(demoJob.stage, 'completed');
+        assert.equal(demoJob.arabicDialect, dialect);
+        assert.equal(demoJob.translatedCount, demoJob.totalEntries);
+        assert.ok(demoJob.contextProfile);
+        assert.ok(demoJob.glossary.length > 0);
+        assert.ok(demoJob.validationReport);
+        assert.equal(demoJob.validationReport.isFullyValidated, true);
+        assert.equal(demoJob.validationReport.qualityScore, 100);
+        assert.equal(demoJob.validationReport.unresolvedErrorsCount, 0);
+        assert.equal(demoJob.validationReport.unresolvedWarningsCount, 0);
+
+        for (const entry of demoJob.entries) {
+          assert.ok(entry.translatedText && entry.translatedText.trim().length > 0);
+          for (const tag of entry.formattingTags) {
+            assert.ok(
+              entry.translatedText.includes(tag),
+              `Expected tag ${tag} in demo ${sampleId}/${dialect} entry #${entry.sequence}`
+            );
+          }
+        }
+      }
+    }
   });
 });

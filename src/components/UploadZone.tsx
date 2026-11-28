@@ -31,6 +31,7 @@ interface UploadZoneProps {
   uploadedFile: UploadedFileState | null;
   onFileAccepted: (fileState: UploadedFileState) => void;
   onClearFile: () => void;
+  onOpenDemoSample?: (sampleId: string) => void;
 }
 
 function formatFileSize(bytes: number): string {
@@ -52,6 +53,7 @@ export function UploadZone({
   uploadedFile,
   onFileAccepted,
   onClearFile,
+  onOpenDemoSample,
 }: UploadZoneProps) {
   const { uiLang, t } = useApp();
   const fileInputRef = useRef<HTMLInputElement | null>(null);
@@ -287,24 +289,43 @@ export function UploadZone({
             </p>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
               {SAMPLE_SUBTITLE_FILES.map((sample) => (
-                <button
+                <div
                   key={sample.id}
-                  type="button"
-                  onClick={() => handleSampleSelect(sample)}
-                  className="text-start p-3 rounded-xl border border-slate-200 dark:border-slate-800 hover:border-indigo-400 dark:hover:border-indigo-500 bg-slate-50/60 dark:bg-slate-950/50 hover:bg-indigo-50/30 dark:hover:bg-indigo-950/20 transition-all group"
+                  className="text-start p-3 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/60 dark:bg-slate-950/50 flex flex-col justify-between gap-3 transition-all hover:border-indigo-300 dark:hover:border-indigo-700"
                 >
-                  <div className="flex items-center justify-between gap-2">
-                    <span className="text-xs font-semibold text-slate-900 dark:text-slate-100 group-hover:text-indigo-600 dark:group-hover:text-indigo-400">
-                      {uiLang === 'ar' ? sample.titleAr : sample.titleEn}
-                    </span>
-                    <span className="text-[11px] font-mono px-2 py-0.5 rounded-md bg-slate-200/70 dark:bg-slate-800 text-slate-600 dark:text-slate-300">
-                      .SRT
-                    </span>
+                  <div>
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="text-xs font-semibold text-slate-900 dark:text-slate-100">
+                        {uiLang === 'ar' ? sample.titleAr : sample.titleEn}
+                      </span>
+                      <span className="text-[11px] font-mono px-2 py-0.5 rounded-md bg-slate-200/70 dark:bg-slate-800 text-slate-600 dark:text-slate-300 shrink-0">
+                        .SRT
+                      </span>
+                    </div>
+                    <p className="text-[11px] text-slate-500 dark:text-slate-400 mt-1 line-clamp-2">
+                      {uiLang === 'ar' ? sample.descriptionAr : sample.descriptionEn}
+                    </p>
                   </div>
-                  <p className="text-[11px] text-slate-500 dark:text-slate-400 mt-1 line-clamp-2">
-                    {uiLang === 'ar' ? sample.descriptionAr : sample.descriptionEn}
-                  </p>
-                </button>
+
+                  <div className="flex flex-wrap items-center gap-2 pt-1">
+                    {onOpenDemoSample && (
+                      <button
+                        type="button"
+                        onClick={() => onOpenDemoSample(sample.id)}
+                        className="px-2.5 py-1.5 rounded-lg text-[11px] font-semibold bg-indigo-600 hover:bg-indigo-700 text-white transition-colors"
+                      >
+                        {uiLang === 'ar' ? 'عرض النتيجة الجاهزة' : 'View Live Demo'}
+                      </button>
+                    )}
+                    <button
+                      type="button"
+                      onClick={() => handleSampleSelect(sample)}
+                      className="px-2.5 py-1.5 rounded-lg text-[11px] font-medium bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-slate-700 hover:border-indigo-400 transition-colors"
+                    >
+                      {uiLang === 'ar' ? 'تحميل الملف الخام' : 'Load .SRT File'}
+                    </button>
+                  </div>
+                </div>
               ))}
             </div>
           </div>

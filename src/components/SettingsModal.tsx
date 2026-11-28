@@ -11,6 +11,7 @@ import {
   Save,
   Server,
   ShieldCheck,
+  ExternalLink,
 } from 'lucide-react';
 import { useApp } from '@/context/AppContext';
 import { DEFAULT_MODELS, DEFAULT_MODEL_BY_PROVIDER } from '@/lib/ai/models';
@@ -94,6 +95,32 @@ function SettingsModalContent({
 
   const suggestedModels =
     aiConfig?.availableModels?.[provider] || DEFAULT_MODELS[provider] || [];
+
+  const providerKeyLinks: Partial<
+    Record<AIProviderType, { url: string; enLabel: string; arLabel: string }>
+  > = {
+    gemini: {
+      url: 'https://aistudio.google.com/apikey',
+      enLabel: 'Get a free Gemini key at aistudio.google.com (~1 min)',
+      arLabel: 'احصل على مفتاح Gemini مجاني من aistudio.google.com (~دقيقة واحدة)',
+    },
+    deepseek: {
+      url: 'https://platform.deepseek.com/api_keys',
+      enLabel: 'Get a DeepSeek key at platform.deepseek.com',
+      arLabel: 'احصل على مفتاح DeepSeek من platform.deepseek.com',
+    },
+    openai: {
+      url: 'https://platform.openai.com/api-keys',
+      enLabel: 'Get an OpenAI key at platform.openai.com',
+      arLabel: 'احصل على مفتاح OpenAI من platform.openai.com',
+    },
+    anthropic: {
+      url: 'https://console.anthropic.com/settings/keys',
+      enLabel: 'Get a Claude key at console.anthropic.com',
+      arLabel: 'احصل على مفتاح Claude من console.anthropic.com',
+    },
+  };
+  const activeKeyLink = providerKeyLinks[provider];
 
   const handleProviderChange = (nextProvider: AIProviderType) => {
     setErrorMessage(null);
@@ -250,8 +277,8 @@ function SettingsModalContent({
               ) : (
                 <span>
                   {uiLang === 'ar'
-                    ? 'لم يتم ضبط أي مفتاح حتى الآن. الرجاء إدخال مفتاح API الخاص بك بالأسفل لبدء الترجمة.'
-                    : (aiConfig?.missingConfigMessage || 'No AI key configured. Please enter your API key below.')}
+                    ? 'لم يتم ربط أي مفتاح ذكاء اصطناعي بعد. الصق مفتاح Gemini مجاني أو مفتاح DeepSeek / OpenAI / Claude بالأسفل لبدء الترجمة.'
+                    : 'No AI key connected yet. Paste a free Gemini key or a DeepSeek, OpenAI, or Claude key below to start translating.'}
                 </span>
               )}
             </div>
@@ -397,6 +424,17 @@ function SettingsModalContent({
                 ? 'يتم استخدام هذا المفتاح لترجماتك فقط ولا يتم تخزينه على الخادم، مما يضمن أمان حسابك وحفظ استهلاكك الشخصي.'
                 : 'This key is sent transiently in memory for your translations and is never stored on the server.'}
             </p>
+            {activeKeyLink && (
+              <a
+                href={activeKeyLink.url}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="mt-1.5 inline-flex items-center gap-1 text-[11px] font-semibold text-indigo-600 dark:text-indigo-400 hover:underline"
+              >
+                <span>{uiLang === 'ar' ? activeKeyLink.arLabel : activeKeyLink.enLabel}</span>
+                <ExternalLink className="w-3 h-3 shrink-0" />
+              </a>
+            )}
           </div>
 
           {errorMessage && (

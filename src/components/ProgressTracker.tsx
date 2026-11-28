@@ -55,6 +55,11 @@ export function ProgressTracker({
       ? ORDERED_STAGES.length
       : ORDERED_STAGES.indexOf(job.stage);
 
+  const isKeyOrAuthError = Boolean(
+    job.errorMessage &&
+      /api[\s_-]?key|401|403|unauthorized|aistudio|missing.*key/i.test(job.errorMessage)
+  );
+
   return (
     <div className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-6 sm:p-8 shadow-sm space-y-6">
       {/* Header & Overall Progress Percentage */}
@@ -193,21 +198,52 @@ export function ProgressTracker({
         <div className="p-4 rounded-xl bg-rose-50 dark:bg-rose-950/40 border border-rose-200 dark:border-rose-800/80 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div className="flex items-start gap-3">
             <AlertTriangle className="w-5 h-5 text-rose-600 dark:text-rose-400 shrink-0 mt-0.5" />
-            <div className="text-xs sm:text-sm">
+            <div className="text-xs sm:text-sm space-y-1">
               <p className="font-bold text-rose-900 dark:text-rose-200">
                 {t.progress.stages.failed}
               </p>
-              <p className="text-rose-700 dark:text-rose-300 mt-0.5">
+              <p className="text-rose-700 dark:text-rose-300">
                 {job.errorMessage}
               </p>
+              {isKeyOrAuthError && (
+                <p className="text-xs text-rose-700/90 dark:text-rose-300/90">
+                  {uiLang === 'ar' ? (
+                    <>
+                      تحتاج إلى مفتاح مجاني؟ احصل على مفتاح Gemini خلال دقيقة من{' '}
+                      <a
+                        href="https://aistudio.google.com/apikey"
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="underline font-semibold hover:text-rose-900 dark:hover:text-white"
+                      >
+                        <bdi dir="ltr">aistudio.google.com</bdi>
+                      </a>{' '}
+                      ثم الصقه في الإعدادات.
+                    </>
+                  ) : (
+                    <>
+                      Need a free key? Get a Gemini API key in ~1 min at{' '}
+                      <a
+                        href="https://aistudio.google.com/apikey"
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="underline font-semibold hover:text-rose-900 dark:hover:text-white"
+                      >
+                        aistudio.google.com
+                      </a>
+                      , then paste it in Settings.
+                    </>
+                  )}
+                </p>
+              )}
             </div>
           </div>
           <div className="flex items-center gap-2 shrink-0">
-            {job.errorMessage.includes('API key') && (
+            {isKeyOrAuthError && (
               <button
                 type="button"
                 onClick={onOpenSettings}
-                className="px-3.5 py-2 rounded-lg text-xs font-semibold bg-white dark:bg-slate-900 text-rose-700 dark:text-rose-300 border border-rose-300 dark:border-rose-700 hover:bg-rose-100"
+                className="px-3.5 py-2 rounded-lg text-xs font-semibold bg-white dark:bg-slate-900 text-rose-700 dark:text-rose-300 border border-rose-300 dark:border-rose-700 hover:bg-rose-100 dark:hover:bg-rose-900/50"
               >
                 {t.nav.aiMissing}
               </button>

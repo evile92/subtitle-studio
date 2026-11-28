@@ -94,6 +94,20 @@ export function resolveAIConfig(): {
   };
 }
 
+export function formatMissingApiKeyMessage(provider: AIProviderType): string {
+  if (provider === 'gemini') {
+    return 'Missing API key: paste a free Gemini API key (get one in ~1 min at https://aistudio.google.com/apikey) in AI & Settings to start translating.';
+  }
+  const providerLabels: Record<AIProviderType, string> = {
+    gemini: 'Google Gemini',
+    deepseek: 'DeepSeek',
+    openai: 'OpenAI',
+    anthropic: 'Anthropic Claude',
+    custom: 'Custom / Local AI',
+  };
+  return `Missing API key for ${providerLabels[provider]}: paste your API key in AI & Settings (or switch to Gemini for a free key at https://aistudio.google.com/apikey) to start translating.`;
+}
+
 export function getPublicAIConfigState(): ServerAIConfigState {
   const resolved = resolveAIConfig();
   const isConfigured = Boolean(
@@ -102,20 +116,9 @@ export function getPublicAIConfigState(): ServerAIConfigState {
         isPermittedLocalLoopbackBaseUrl(resolved.customBaseUrl))
   );
 
-  const envVarName =
-    resolved.provider === 'gemini'
-      ? 'GEMINI_API_KEY'
-      : resolved.provider === 'deepseek'
-        ? 'DEEPSEEK_API_KEY'
-        : resolved.provider === 'openai'
-          ? 'OPENAI_API_KEY'
-          : resolved.provider === 'anthropic'
-            ? 'ANTHROPIC_API_KEY'
-            : 'CUSTOM_AI_API_KEY';
-
   const missingConfigMessage = isConfigured
     ? undefined
-    : `AI provider "${resolved.provider.toUpperCase()}" is not configured yet. Please set ${envVarName} in your .env.local file or configure your API key in Settings.`;
+    : formatMissingApiKeyMessage(resolved.provider);
 
   return {
     provider: resolved.provider,
@@ -247,18 +250,7 @@ export class ConfigurableAIProviderAdapter implements AIProviderAdapter {
   }
 
   getMissingConfigMessage(): string {
-    const envVar =
-      this.provider === 'gemini'
-        ? 'GEMINI_API_KEY'
-        : this.provider === 'deepseek'
-          ? 'DEEPSEEK_API_KEY'
-          : this.provider === 'openai'
-            ? 'OPENAI_API_KEY'
-            : this.provider === 'anthropic'
-              ? 'ANTHROPIC_API_KEY'
-              : 'CUSTOM_AI_API_KEY';
-
-    return `Missing API key for provider "${this.provider}". Set ${envVar} in your environment (.env.local) or configure it in the Platform Settings panel.`;
+    return formatMissingApiKeyMessage(this.provider);
   }
 
   async generateText(request: AIGenerateRequest): Promise<AIGenerateResponse> {
@@ -311,6 +303,8 @@ export class ConfigurableAIProviderAdapter implements AIProviderAdapter {
         // Do not retry non-transient configuration, authentication, or SSRF policy errors
         if (
           lastError.message.includes('Missing API key') ||
+          lastError.message.includes('API_KEY_INVALID') ||
+          lastError.message.includes('(403)') ||
           lastError.message.includes('401') ||
           lastError.message.includes('invalid_api_key') ||
           lastError.message.includes('Custom AI base URL') ||

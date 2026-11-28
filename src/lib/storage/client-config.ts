@@ -104,7 +104,7 @@ export function applyUserConfigToAIState(
     isConfigured: false,
     configuredSource: 'none',
     missingConfigMessage:
-      'لم يتم العثور على مفتاح API نشط. يرجى إدخال مفتاحك في نافذة الإعدادات للبدء.',
+      'Missing API key: paste a free Gemini API key (get one in ~1 min at https://aistudio.google.com/apikey) in AI & Settings to start translating.',
     availableModels,
   };
 }

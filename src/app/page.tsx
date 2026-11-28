@@ -11,6 +11,8 @@ import {
   Languages,
   Loader2,
   Mail,
+  KeyRound,
+  MonitorPlay,
 } from 'lucide-react';
 
 function GithubIcon({ className = 'w-4 h-4' }: { className?: string }) {
@@ -57,6 +59,7 @@ import {
 import { createContextualBatches } from '@/lib/translation/chunker';
 import { validateAndRepairTranslations } from '@/lib/translation/validator';
 import { parseSrtContent } from '@/lib/srt/parser';
+import { buildPreTranslatedDemoJob, type DemoDialect } from '@/lib/demo-jobs';
 import { Navbar } from '@/components/Navbar';
 import { UploadedFileState, UploadZone } from '@/components/UploadZone';
 import { LanguageSelectors } from '@/components/LanguageSelectors';
@@ -629,8 +632,32 @@ export default function HomePage() {
     }
   };
 
+  const isKeyExplicitlyMissing = Boolean(
+    aiConfig && !aiConfig.isConfigured && !getActiveUserClientAIConfig()
+  );
+
+  const handleOpenDemoSample = (
+    sampleId: string = 'detective-drama',
+    dialect: DemoDialect = 'msa'
+  ) => {
+    setStartError(null);
+    const demoJob = buildPreTranslatedDemoJob(sampleId, dialect);
+    setActiveJob(demoJob);
+    setActiveView('workspace');
+  };
+
   const handleStartTranslation = async () => {
     if (!uploadedFile || isPipelineRunningRef.current) return;
+    if (isKeyExplicitlyMissing) {
+      setStartError(
+        uiLang === 'ar'
+          ? 'يرجى ربط مفتاح ذكاء اصطناعي أولاً (يمكنك الحصول على مفتاح Gemini مجاني خلال دقيقة من aistudio.google.com) قبل بدء الترجمة.'
+          : 'Please connect an AI API key first (you can grab a free Gemini key in ~1 min at aistudio.google.com) before starting translation.'
+      );
+      setSettingsOpen(true);
+      return;
+    }
+
     isPipelineRunningRef.current = true;
     setIsProcessingJob(true);
     setStartError(null);
@@ -735,6 +762,28 @@ export default function HomePage() {
                   <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
                     {t.hero.subtitle}
                   </p>
+                  <div className="flex flex-wrap items-center gap-2.5">
+                    <p className="inline-flex items-start sm:items-center gap-2 text-xs text-indigo-800 dark:text-indigo-200 bg-white/75 dark:bg-white/5 border border-indigo-200/70 dark:border-indigo-400/20 rounded-xl px-3.5 py-2">
+                      <KeyRound className="w-3.5 h-3.5 text-indigo-600 dark:text-indigo-400 shrink-0 mt-0.5 sm:mt-0" />
+                      <span>
+                        {uiLang === 'ar'
+                          ? 'أحضر مفتاحك الخاص (Gemini مجاني، أو DeepSeek / OpenAI / Claude) — تكلفة ترجمة فيلم كامل بضعة سنتات فقط، ومفتاحك يبقى في متصفحك.'
+                          : 'Bring your own Gemini (free tier), DeepSeek, OpenAI, or Claude key — a full movie costs only a few cents, and your key stays in your browser.'}
+                      </span>
+                    </p>
+                    <button
+                      type="button"
+                      onClick={() => handleOpenDemoSample('detective-drama', 'msa')}
+                      className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-semibold bg-indigo-600 hover:bg-indigo-700 text-white shadow-xs transition-colors shrink-0"
+                    >
+                      <MonitorPlay className="w-3.5 h-3.5 shrink-0" />
+                      <span>
+                        {uiLang === 'ar'
+                          ? 'استعرض معاينة حية جاهزة (بدون مفتاح)'
+                          : 'Explore Live Demo (No Key Needed)'}
+                      </span>
+                    </button>
+                  </div>
                 </div>
 
                 {/* Feature Highlights */}
@@ -773,28 +822,55 @@ export default function HomePage() {
               </div>
             </div>
 
-            {/* AI Key Missing Notice if not configured */}
-            {aiConfig && !aiConfig.isConfigured && (
-              <div className="p-4 rounded-2xl bg-amber-50 dark:bg-amber-950/40 border border-amber-200 dark:border-amber-800/80 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            {/* First Step: Connect AI Key Notice when not configured */}
+            {isKeyExplicitlyMissing && (
+              <div className="p-4 sm:p-5 rounded-2xl bg-amber-50 dark:bg-amber-950/40 border border-amber-200 dark:border-amber-800/80 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                 <div className="flex items-start gap-3">
                   <AlertCircle className="w-5 h-5 text-amber-600 dark:text-amber-400 shrink-0 mt-0.5" />
-                  <div className="text-xs sm:text-sm">
+                  <div className="text-xs sm:text-sm space-y-1">
                     <p className="font-bold text-amber-900 dark:text-amber-200">
                       {uiLang === 'ar'
-                        ? 'يرجى إعداد مفتاح مزود الذكاء الاصطناعي لبدء الترجمة الفعلية'
-                        : 'Configure Your AI Provider Key to Enable Live Translation'}
+                        ? 'الخطوة التمهيدية: اربط مفتاح الذكاء الاصطناعي لبدء الترجمة'
+                        : 'First Step: Connect Your AI Key to Translate'}
                     </p>
-                    <p className="text-amber-800 dark:text-amber-300 mt-0.5">
-                      {aiConfig.missingConfigMessage}
+                    <p className="text-amber-800 dark:text-amber-300">
+                      {uiLang === 'ar' ? (
+                        <>
+                          الصق مفتاح Gemini مجاني (يمكنك استخراجه خلال دقيقة من{' '}
+                          <a
+                            href="https://aistudio.google.com/apikey"
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="underline font-semibold hover:text-amber-950 dark:hover:text-white"
+                          >
+                            <bdi dir="ltr">aistudio.google.com</bdi>
+                          </a>
+                          ) أو استخدم مفتاح DeepSeek أو OpenAI أو Claude. يُحفظ المفتاح محلياً في متصفحك فقط.
+                        </>
+                      ) : (
+                        <>
+                          Paste a free Gemini key (takes ~1 min at{' '}
+                          <a
+                            href="https://aistudio.google.com/apikey"
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="underline font-semibold hover:text-amber-950 dark:hover:text-white"
+                          >
+                            aistudio.google.com
+                          </a>
+                          ) or connect DeepSeek, OpenAI, or Claude. Your key stays privately in your browser.
+                        </>
+                      )}
                     </p>
                   </div>
                 </div>
                 <button
                   type="button"
                   onClick={() => setSettingsOpen(true)}
-                  className="px-4 py-2 rounded-xl text-xs font-semibold bg-amber-600 hover:bg-amber-700 text-white shrink-0"
+                  className="px-4 py-2.5 rounded-xl text-xs font-semibold bg-amber-600 hover:bg-amber-700 text-white shrink-0 inline-flex items-center justify-center gap-1.5"
                 >
-                  {t.nav.aiMissing}
+                  <KeyRound className="w-3.5 h-3.5" />
+                  <span>{t.nav.aiMissing}</span>
                 </button>
               </div>
             )}
@@ -807,6 +883,7 @@ export default function HomePage() {
                 setStartError(null);
               }}
               onClearFile={() => setUploadedFile(null)}
+              onOpenDemoSample={(sampleId) => handleOpenDemoSample(sampleId, 'msa')}
             />
 
             {/* Step 2 & Step 3: Language & Arabic Variety Selectors */}
@@ -867,24 +944,37 @@ export default function HomePage() {
                 )}
               </div>
 
-              <button
-                type="button"
-                disabled={!uploadedFile || isProcessingJob}
-                onClick={handleStartTranslation}
-                className="shrink-0 whitespace-nowrap px-4 sm:px-6 py-3.5 rounded-xl text-xs sm:text-sm md:text-base font-bold bg-indigo-600 hover:bg-indigo-700 disabled:opacity-45 disabled:pointer-events-none text-white shadow-md shadow-indigo-600/20 flex items-center justify-center gap-2 sm:gap-2.5 transition-all"
-              >
-                {isProcessingJob ? (
-                  <>
-                    <Loader2 className="w-5 h-5 shrink-0 animate-spin" />
-                    <span>{t.actions.translating}</span>
-                  </>
-                ) : (
-                  <>
-                    <Play className="w-5 h-5 shrink-0 fill-current" />
-                    <span>{t.actions.startTranslation}</span>
-                  </>
-                )}
-              </button>
+              {uploadedFile && isKeyExplicitlyMissing ? (
+                <button
+                  type="button"
+                  onClick={() => setSettingsOpen(true)}
+                  className="shrink-0 whitespace-nowrap px-4 sm:px-6 py-3.5 rounded-xl text-xs sm:text-sm md:text-base font-bold bg-amber-600 hover:bg-amber-700 text-white shadow-md shadow-amber-600/20 flex items-center justify-center gap-2 sm:gap-2.5 transition-all"
+                >
+                  <KeyRound className="w-5 h-5 shrink-0" />
+                  <span>
+                    {uiLang === 'ar' ? 'اربط مفتاح AI لبدء الترجمة' : 'Connect AI Key to Translate'}
+                  </span>
+                </button>
+              ) : (
+                <button
+                  type="button"
+                  disabled={!uploadedFile || isProcessingJob}
+                  onClick={handleStartTranslation}
+                  className="shrink-0 whitespace-nowrap px-4 sm:px-6 py-3.5 rounded-xl text-xs sm:text-sm md:text-base font-bold bg-indigo-600 hover:bg-indigo-700 disabled:opacity-45 disabled:pointer-events-none text-white shadow-md shadow-indigo-600/20 flex items-center justify-center gap-2 sm:gap-2.5 transition-all"
+                >
+                  {isProcessingJob ? (
+                    <>
+                      <Loader2 className="w-5 h-5 shrink-0 animate-spin" />
+                      <span>{t.actions.translating}</span>
+                    </>
+                  ) : (
+                    <>
+                      <Play className="w-5 h-5 shrink-0 fill-current" />
+                      <span>{t.actions.startTranslation}</span>
+                    </>
+                  )}
+                </button>
+              )}
             </div>
 
             {/* Recent Translation History Section */}
@@ -922,6 +1012,11 @@ export default function HomePage() {
               setActiveJob(updated);
             }}
             onStartNewTranslation={() => setActiveView('dashboard')}
+            onOpenSettings={() => setSettingsOpen(true)}
+            onResumeJob={() => handleResumeJob(activeJob.id)}
+            onSwitchDemoDialect={(dialect) =>
+              handleOpenDemoSample(activeJob.demoSampleId || 'detective-drama', dialect)
+            }
           />
         )}
 
@@ -996,7 +1091,12 @@ export default function HomePage() {
         isOpen={settingsOpen}
         onClose={() => setSettingsOpen(false)}
         aiConfig={aiConfig}
-        onConfigSaved={(updated) => setAiConfig(updated)}
+        onConfigSaved={(updated) => {
+          setAiConfig(updated);
+          if (updated.isConfigured) {
+            setStartError(null);
+          }
+        }}
       />
 
       <PrivacyModal

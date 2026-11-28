@@ -196,6 +196,8 @@ export interface TranslationJob {
   aiProviderUsed?: string;
   aiModelUsed?: string;
   userAIConfig?: UserClientAIConfig;
+  isDemo?: boolean;
+  demoSampleId?: string;
   createdAt: string;
   updatedAt: string;
   completedAt?: string;

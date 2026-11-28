@@ -64,7 +64,7 @@ export const UI_TRANSLATIONS = {
     },
     preferences: {
       toggleButton: 'Advanced Translation Preferences',
-      defaultNote: 'Optimized defaults active — ready to translate without changes.',
+      defaultNote: 'Optimized defaults active — no tweaks needed to these settings.',
       styleLabel: 'Dialogue Translation Style',
       styles: {
         natural: {
@@ -303,7 +303,7 @@ export const UI_TRANSLATIONS = {
     },
     preferences: {
       toggleButton: 'إعدادات وتفضيلات الترجمة المتقدمة',
-      defaultNote: 'الإعدادات الافتراضية الاحترافية مفعّلة — يمكنك بدء الترجمة مباشرة.',
+      defaultNote: 'الإعدادات الافتراضية للترجمة مفعّلة — لا حاجة لتعديل هذه الخيارات.',
       styleLabel: 'أسلوب صياغة الحوار',
       styles: {
         natural: {
