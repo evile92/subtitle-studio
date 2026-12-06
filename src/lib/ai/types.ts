@@ -6,6 +6,7 @@ export interface AIGenerateRequest {
   userPrompt: string;
   temperature?: number;
   jsonMode?: boolean;
+  responseSchema?: Record<string, unknown>;
 }
 
 export interface AIGenerateResponse {

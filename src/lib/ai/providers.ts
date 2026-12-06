@@ -134,6 +134,16 @@ export function getPublicAIConfigState(): ServerAIConfigState {
   };
 }
 
+function unescapeJsonFragment(value: string): string {
+  return value.replace(/\\([nrt"\\])/g, (_, ch: string) => {
+    if (ch === 'n') return '\n';
+    if (ch === 'r') return '\r';
+    if (ch === 't') return '\t';
+    if (ch === '"') return '"';
+    return '\\';
+  });
+}
+
 /**
  * Extracts valid JSON from an LLM response that might contain markdown code fences or prose around JSON.
  */
@@ -180,22 +190,68 @@ export function extractJsonFromResponse(raw: string): unknown {
     }
   }
 
-  // Fallback recovery for batch translation responses where an LLM included unescaped quotes inside "translatedText"
-  if (trimmed.includes('"sequence"') && trimmed.includes('"translatedText"')) {
-    const recoveredTranslations: Array<{ sequence: number; translatedText: string }> = [];
-    const entryBlockRegex =
-      /"sequence"\s*:\s*"?(\d+)"?\s*,\s*"translatedText"\s*:\s*"([\s\S]*?)"\s*(?=\}|,\s*"[a-zA-Z]|\r?\n\s*\})/g;
-    let match: RegExpExecArray | null;
-    while ((match = entryBlockRegex.exec(trimmed)) !== null) {
-      const seq = parseInt(match[1], 10);
-      const rawText = match[2]
-        .replace(/\\n/g, '\n')
-        .replace(/\\"/g, '"')
-        .trim();
-      if (!isNaN(seq) && rawText) {
-        recoveredTranslations.push({ sequence: seq, translatedText: rawText });
+  // Safe trailing-comma repair attempt on the outermost { ... } candidate
+  if (firstBrace !== -1 && lastBrace > firstBrace) {
+    const candidate = trimmed.slice(firstBrace, lastBrace + 1);
+    const repairedTrailingCommas = candidate.replace(/,\s*([}\]])/g, '$1');
+    if (repairedTrailingCommas !== candidate) {
+      try {
+        return JSON.parse(repairedTrailingCommas);
+      } catch {
+        // Continue
       }
     }
+  }
+
+  // Fallback slice-based recovery for batch translation responses where an LLM produced
+  // unescaped quotes inside "translatedText", included intermediate fields like
+  // "speakerToAddressee", or truncated a trailing entry mid-stream.
+  if (trimmed.includes('"sequence"') && trimmed.includes('"translatedText"')) {
+    const sequenceMatches = Array.from(
+      trimmed.matchAll(/"sequence"\s*:\s*"?(\d+)"?/g)
+    );
+    const recoveredTranslations: Array<{
+      sequence: number;
+      translatedText: string;
+      speakerToAddressee?: string;
+    }> = [];
+    const seenSequences = new Set<number>();
+
+    for (let i = 0; i < sequenceMatches.length; i++) {
+      const seqMatch = sequenceMatches[i];
+      const startIndex = seqMatch.index ?? 0;
+      const nextIndex =
+        i + 1 < sequenceMatches.length
+          ? (sequenceMatches[i + 1].index ?? trimmed.length)
+          : trimmed.length;
+      const slice = trimmed.slice(startIndex, nextIndex);
+
+      const seq = parseInt(seqMatch[1], 10);
+      if (isNaN(seq) || seenSequences.has(seq)) continue;
+
+      const textMatch = slice.match(
+        /"translatedText"\s*:\s*"([\s\S]*?)"\s*(?=\}|,\s*"[a-zA-Z_]|\r?\n\s*\})/
+      );
+      if (!textMatch || !textMatch[1]) continue;
+
+      const rawText = unescapeJsonFragment(textMatch[1]).trim();
+      if (!rawText) continue;
+
+      const speakerMatch = slice.match(
+        /"speakerToAddressee"\s*:\s*"((?:[^"\\]|\\.)*)"/
+      );
+      const speakerVal = speakerMatch?.[1]
+        ? unescapeJsonFragment(speakerMatch[1]).trim()
+        : undefined;
+
+      seenSequences.add(seq);
+      recoveredTranslations.push({
+        sequence: seq,
+        translatedText: rawText,
+        ...(speakerVal ? { speakerToAddressee: speakerVal } : {}),
+      });
+    }
+
     if (recoveredTranslations.length > 0) {
       return { translations: recoveredTranslations, newGlossaryTerms: [] };
     }
@@ -332,7 +388,7 @@ export class ConfigurableAIProviderAdapter implements AIProviderAdapter {
       this.model
     )}:generateContent?key=${encodeURIComponent(this.apiKey)}`;
 
-    const body: Record<string, unknown> = {
+    const buildBody = (includeSchema: boolean): Record<string, unknown> => ({
       systemInstruction: {
         parts: [{ text: request.systemPrompt }],
       },
@@ -345,14 +401,31 @@ export class ConfigurableAIProviderAdapter implements AIProviderAdapter {
       generationConfig: {
         temperature,
         ...(request.jsonMode ? { responseMimeType: 'application/json' } : {}),
+        ...(includeSchema && request.jsonMode && request.responseSchema
+          ? { responseSchema: request.responseSchema }
+          : {}),
       },
-    };
+    });
 
-    const response = await fetch(url, {
+    let response = await fetch(url, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(body),
+      body: JSON.stringify(buildBody(true)),
     });
+
+    if (
+      !response.ok &&
+      response.status === 400 &&
+      request.jsonMode &&
+      request.responseSchema
+    ) {
+      await response.text().catch(() => '');
+      response = await fetch(url, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(buildBody(false)),
+      });
+    }
 
     if (!response.ok) {
       const errText = await response.text().catch(() => '');

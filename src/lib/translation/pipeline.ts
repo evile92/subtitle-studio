@@ -118,6 +118,172 @@ const SingleEntryRegenerateSchema = z.preprocess((raw) => {
   reasoning: z.string().optional(),
 }));
 
+const BATCH_TRANSLATION_RESPONSE_SCHEMA: Record<string, unknown> = {
+  type: 'OBJECT',
+  properties: {
+    translations: {
+      type: 'ARRAY',
+      items: {
+        type: 'OBJECT',
+        properties: {
+          sequence: { type: 'INTEGER' },
+          speakerToAddressee: { type: 'STRING' },
+          translatedText: { type: 'STRING' },
+        },
+        required: ['sequence', 'translatedText'],
+      },
+    },
+    newGlossaryTerms: {
+      type: 'ARRAY',
+      items: {
+        type: 'OBJECT',
+        properties: {
+          sourceTerm: { type: 'STRING' },
+          targetTerm: { type: 'STRING' },
+          category: {
+            type: 'STRING',
+            enum: [
+              'character',
+              'location',
+              'organization',
+              'terminology',
+              'idiom',
+              'recurring_phrase',
+            ],
+          },
+        },
+        required: ['sourceTerm', 'targetTerm', 'category'],
+      },
+    },
+  },
+  required: ['translations'],
+};
+
+function isSplitRecoverableBatchError(err: unknown): boolean {
+  const message = err instanceof Error ? err.message : String(err);
+  return (
+    message.includes('Model response did not contain valid JSON') ||
+    message.includes('returned an empty response') ||
+    message.includes('returned an empty message content')
+  );
+}
+
+/**
+ * Translates a batch of entries with structured schema enforcement and automatically splits
+ * the batch into smaller halves if the model returns malformed JSON or an empty payload.
+ */
+async function executeBatchTranslationWithSplitFallback(params: {
+  batchEntries: SubtitleEntry[];
+  precedingEntries: SubtitleEntry[];
+  followingEntries: SubtitleEntry[];
+  sourceLanguage: string;
+  targetLanguage: string;
+  arabicDialect?: ArabicDialect;
+  preferences: TranslationPreferencesConfig;
+  contextProfile?: GlobalContextProfile;
+  glossary: GlossaryItem[];
+  aiAdapter: AIProviderAdapter;
+  splitDepth?: number;
+}): Promise<z.infer<typeof BatchTranslationResponseSchema>> {
+  const {
+    batchEntries,
+    precedingEntries,
+    followingEntries,
+    sourceLanguage,
+    targetLanguage,
+    arabicDialect,
+    preferences,
+    contextProfile,
+    glossary,
+    aiAdapter,
+    splitDepth = 0,
+  } = params;
+
+  const prompts = buildBatchTranslationPrompts({
+    batchEntries,
+    precedingEntries,
+    followingEntries,
+    sourceLanguage,
+    targetLanguage,
+    arabicDialect,
+    preferences,
+    contextProfile,
+    glossary,
+  });
+
+  try {
+    const { data } = await aiAdapter.generateStructured(
+      {
+        systemPrompt: prompts.systemPrompt,
+        userPrompt: prompts.userPrompt,
+        temperature: 0.2,
+        responseSchema: BATCH_TRANSLATION_RESPONSE_SCHEMA,
+      },
+      BatchTranslationResponseSchema
+    );
+    return data;
+  } catch (err) {
+    if (
+      isSplitRecoverableBatchError(err) &&
+      batchEntries.length > 1 &&
+      splitDepth < 2
+    ) {
+      const mid = Math.ceil(batchEntries.length / 2);
+      const firstHalf = batchEntries.slice(0, mid);
+      const secondHalf = batchEntries.slice(mid);
+
+      const firstData = await executeBatchTranslationWithSplitFallback({
+        batchEntries: firstHalf,
+        precedingEntries,
+        followingEntries: secondHalf.slice(0, 3),
+        sourceLanguage,
+        targetLanguage,
+        arabicDialect,
+        preferences,
+        contextProfile,
+        glossary,
+        aiAdapter,
+        splitDepth: splitDepth + 1,
+      });
+
+      const secondData = await executeBatchTranslationWithSplitFallback({
+        batchEntries: secondHalf,
+        precedingEntries: firstHalf.slice(-3),
+        followingEntries,
+        sourceLanguage,
+        targetLanguage,
+        arabicDialect,
+        preferences,
+        contextProfile,
+        glossary,
+        aiAdapter,
+        splitDepth: splitDepth + 1,
+      });
+
+      const mergedGlossaryMap = new Map<
+        string,
+        z.infer<typeof BatchTranslationResponseSchema>['newGlossaryTerms'][number]
+      >();
+      for (const term of [
+        ...(firstData.newGlossaryTerms || []),
+        ...(secondData.newGlossaryTerms || []),
+      ]) {
+        const key = term.sourceTerm.toLowerCase();
+        if (!mergedGlossaryMap.has(key)) {
+          mergedGlossaryMap.set(key, term);
+        }
+      }
+
+      return {
+        translations: [...firstData.translations, ...secondData.translations],
+        newGlossaryTerms: Array.from(mergedGlossaryMap.values()),
+      };
+    }
+
+    throw err;
+  }
+}
+
 // Track active in-flight job executions to prevent duplicate concurrent runs on the same jobId
 const activeRunningJobs = new Set<string>();
 
@@ -310,7 +476,7 @@ export async function executeTranslationPipeline(
         .map((seq) => entryMap.get(seq))
         .filter((e): e is SubtitleEntry => Boolean(e));
 
-      const prompts = buildBatchTranslationPrompts({
+      const batchResult = await executeBatchTranslationWithSplitFallback({
         batchEntries,
         precedingEntries,
         followingEntries,
@@ -320,16 +486,8 @@ export async function executeTranslationPipeline(
         preferences: job.preferences,
         contextProfile: job.contextProfile,
         glossary: job.glossary,
+        aiAdapter,
       });
-
-      const { data: batchResult } = await aiAdapter.generateStructured(
-        {
-          systemPrompt: prompts.systemPrompt,
-          userPrompt: prompts.userPrompt,
-          temperature: 0.2,
-        },
-        BatchTranslationResponseSchema
-      );
 
       // Map returned translations to sequence numbers (rejecting invalid [OMIT] on real dialogue)
       const returnedMap = new Map<
@@ -383,6 +541,7 @@ export async function executeTranslationPipeline(
             systemPrompt: recoveryPrompts.systemPrompt,
             userPrompt: recoveryPrompts.userPrompt,
             temperature: 0.15,
+            responseSchema: BATCH_TRANSLATION_RESPONSE_SCHEMA,
           },
           BatchTranslationResponseSchema
         );
@@ -601,7 +760,7 @@ export async function translateSingleBatchStateless(params: {
 
   const entryBySeq = new Map(batchEntries.map((e) => [e.sequence, e]));
 
-  const prompts = buildBatchTranslationPrompts({
+  const batchResult = await executeBatchTranslationWithSplitFallback({
     batchEntries,
     precedingEntries,
     followingEntries,
@@ -611,16 +770,8 @@ export async function translateSingleBatchStateless(params: {
     preferences,
     contextProfile,
     glossary,
+    aiAdapter,
   });
-
-  const { data: batchResult } = await aiAdapter.generateStructured(
-    {
-      systemPrompt: prompts.systemPrompt,
-      userPrompt: prompts.userPrompt,
-      temperature: 0.2,
-    },
-    BatchTranslationResponseSchema
-  );
 
   const returnedMap = new Map<
     number,
@@ -665,6 +816,7 @@ export async function translateSingleBatchStateless(params: {
         systemPrompt: recoveryPrompts.systemPrompt,
         userPrompt: recoveryPrompts.userPrompt,
         temperature: 0.15,
+        responseSchema: BATCH_TRANSLATION_RESPONSE_SCHEMA,
       },
       BatchTranslationResponseSchema
     );

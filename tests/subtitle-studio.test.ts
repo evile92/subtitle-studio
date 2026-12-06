@@ -35,6 +35,7 @@ import { validateAndRepairTranslations } from '@/lib/translation/validator';
 import {
   executeTranslationPipeline,
   regenerateSingleSubtitleEntry,
+  translateSingleBatchStateless,
 } from '@/lib/translation/pipeline';
 import {
   buildProofreadBatchPrompts,
@@ -1833,6 +1834,155 @@ I'm fine.
           );
         }
       }
+    }
+  });
+
+  it('Test 21: Malformed JSON recovery handles speakerToAddressee, trailing commas, responseSchema, and automatic batch splitting', async () => {
+    // 1. Slice-based fallback recovers entries with speakerToAddressee, unescaped quotes, and truncated trailing entries
+    const malformedWithSpeaker = `{
+      "translations": [
+        {
+          "sequence": 256,
+          "speakerToAddressee": "Penelope(F) -> Odysseus(M)",
+          "translatedText": "إذن لن تكون ذكراك\\nهي من يتخذ قراراتي."
+        },
+        {
+          "sequence": 257,
+          "speakerToAddressee": "Odysseus(M) -> Penelope(F)",
+          "translatedText": "قال "أوديسيوس" هذه الحقيقة\\\\نعم"
+        },
+        {
+          "sequence": 258,
+          "speakerToAddressee": "Odysseus(M) -> Penelope(F)",
+          "translatedText": "نص مبتور غير مكتمل`;
+
+    const recovered = extractJsonFromResponse(malformedWithSpeaker) as {
+      translations: Array<{
+        sequence: number;
+        speakerToAddressee?: string;
+        translatedText: string;
+      }>;
+    };
+    assert.equal(recovered.translations.length, 2);
+    assert.equal(recovered.translations[0].sequence, 256);
+    assert.equal(recovered.translations[0].speakerToAddressee, 'Penelope(F) -> Odysseus(M)');
+    assert.equal(
+      recovered.translations[0].translatedText,
+      'إذن لن تكون ذكراك\nهي من يتخذ قراراتي.'
+    );
+    assert.equal(recovered.translations[1].sequence, 257);
+    assert.equal(recovered.translations[1].speakerToAddressee, 'Odysseus(M) -> Penelope(F)');
+    assert.equal(
+      recovered.translations[1].translatedText,
+      'قال "أوديسيوس" هذه الحقيقة\\نعم'
+    );
+
+    // 2. Trailing-comma repair recovers almost-valid JSON cleanly
+    const withTrailingCommas = `{
+      "translations": [
+        {
+          "sequence": 10,
+          "speakerToAddressee": "Penelope(F) -> Odysseus(M)",
+          "translatedText": "مرحباً بعودتك.",
+        },
+      ],
+      "newGlossaryTerms": [],
+    }`;
+    const parsedTrailing = extractJsonFromResponse(withTrailingCommas) as {
+      translations: Array<{
+        sequence: number;
+        speakerToAddressee?: string;
+        translatedText: string;
+      }>;
+      newGlossaryTerms: unknown[];
+    };
+    assert.equal(parsedTrailing.translations.length, 1);
+    assert.equal(parsedTrailing.translations[0].sequence, 10);
+    assert.equal(parsedTrailing.translations[0].speakerToAddressee, 'Penelope(F) -> Odysseus(M)');
+    assert.equal(parsedTrailing.translations[0].translatedText, 'مرحباً بعودتك.');
+
+    // 3. Batch splitting & responseSchema forwarding in translateSingleBatchStateless
+    const capturedRequests: AIGenerateRequest[] = [];
+    const splitTestAdapter: AIProviderAdapter = {
+      provider: 'gemini',
+      model: 'gemini-3.1-flash-lite',
+      isConfigured: () => true,
+      getMissingConfigMessage: () => '',
+      async generateText(): Promise<AIGenerateResponse> {
+        throw new Error('Unused in structured mock');
+      },
+      async generateStructured<T>(
+        request: AIGenerateRequest,
+        schema: z.ZodType<T>
+      ): Promise<{ data: T; provider: 'gemini'; model: string }> {
+        capturedRequests.push(request);
+        const marker = '=== TARGET SUBTITLE BATCH TO TRANSLATE';
+        const afterMarker = request.userPrompt.slice(request.userPrompt.indexOf(marker));
+        const firstBracket = afterMarker.indexOf('[');
+        const endMarker = afterMarker.indexOf('=== UPCOMING LOOKAHEAD');
+        const jsonSlice =
+          endMarker !== -1
+            ? afterMarker.slice(firstBracket, endMarker).trim()
+            : afterMarker.slice(firstBracket, afterMarker.lastIndexOf(']') + 1).trim();
+        const entries = JSON.parse(jsonSlice) as Array<{ sequence: number }>;
+
+        if (entries.length > 2) {
+          throw new Error(
+            'AI request failed after 3 attempts (gemini/gemini-3.1-flash-lite): Model response did not contain valid JSON. Raw excerpt: { "translations": ['
+          );
+        }
+
+        const payload = {
+          translations: entries.map((e) => ({
+            sequence: e.sequence,
+            speakerToAddressee: 'Penelope(F) -> Odysseus(M)',
+            translatedText: `سطر مترجم رقم ${e.sequence}`,
+          })),
+          newGlossaryTerms: [],
+        };
+        return {
+          data: schema.parse(payload),
+          provider: 'gemini',
+          model: 'gemini-3.1-flash-lite',
+        };
+      },
+    };
+
+    const sampleBatch = parseSrtContent(
+      [
+        '256\n00:10:00,000 --> 00:10:02,000\nThen your memory will not\nmake my choices.',
+        '257\n00:10:02,500 --> 00:10:04,500\nI waited twenty winters.',
+        '258\n00:10:05,000 --> 00:10:07,000\nThe sea knows no mercy.',
+        '259\n00:10:07,500 --> 00:10:09,500\nIthaca still remembers your name.',
+      ].join('\n\n')
+    ).entries;
+
+    const statelessResult = await translateSingleBatchStateless({
+      batchEntries: sampleBatch,
+      precedingEntries: [],
+      followingEntries: [],
+      sourceLanguage: 'en',
+      targetLanguage: 'ar',
+      arabicDialect: 'msa',
+      preferences: DEFAULT_PREFS,
+      glossary: [],
+      aiAdapter: splitTestAdapter,
+    });
+
+    assert.equal(statelessResult.translations.length, 4);
+    assert.deepEqual(
+      statelessResult.translations.map((t) => t.sequence),
+      [256, 257, 258, 259]
+    );
+    for (const item of statelessResult.translations) {
+      assert.equal(item.speakerToAddressee, 'Penelope(F) -> Odysseus(M)');
+    }
+    assert.equal(capturedRequests.length, 3);
+    for (const req of capturedRequests) {
+      assert.ok(req.responseSchema, 'Expected responseSchema on batch translation request');
+      assert.equal(req.responseSchema.type, 'OBJECT');
+      const props = req.responseSchema.properties as Record<string, unknown>;
+      assert.ok(props && 'translations' in props);
     }
   });
 });
