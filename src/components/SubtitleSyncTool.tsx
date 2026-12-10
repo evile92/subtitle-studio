@@ -12,7 +12,6 @@ import {
   CheckCircle2,
   X,
   Play,
-  Sparkles,
   Maximize2,
   Minimize2,
   Wand2,
@@ -702,10 +701,10 @@ export function SubtitleSyncTool({ onSendToTranslator }: SubtitleSyncToolProps =
       : [0, 1, 2, cues.length - 3, cues.length - 2, cues.length - 1];
 
   const cardClass =
-    'rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900/60 p-5 sm:p-6 shadow-xs';
+    'rounded-lg border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 p-4 sm:p-5';
   const inputClass =
-    'w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 px-3 py-2 text-sm text-slate-900 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-indigo-500';
-  const labelClass = 'block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1.5';
+    'w-full rounded-md border border-zinc-300 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-950 px-3 py-2 text-sm text-zinc-900 dark:text-zinc-100 focus:outline-none focus:border-sky-500';
+  const labelClass = 'block text-xs font-semibold text-zinc-700 dark:text-zinc-300 mb-1.5';
 
   const modeTabs: Array<{ id: SyncMode; icon: React.ElementType; title: string; desc: string }> = [
     {
@@ -745,20 +744,20 @@ export function SubtitleSyncTool({ onSendToTranslator }: SubtitleSyncToolProps =
   };
 
   return (
-    <div className="space-y-6">
-      {/* Header */}
-      <div className="rounded-3xl bg-gradient-to-br from-indigo-50/80 via-white to-sky-50/60 dark:from-indigo-950 dark:via-slate-900 dark:to-slate-950 border border-indigo-100 dark:border-indigo-500/20 p-6 sm:p-8">
-        <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-indigo-100/90 dark:bg-indigo-500/20 text-indigo-700 dark:text-indigo-300 border border-indigo-200 dark:border-indigo-400/30">
-          <Clock className="w-3.5 h-3.5" />
-          {L('Subtitle Sync & YouTube Cinema Studio', 'استوديو مزامنة الترجمة وأفلام يوتيوب')}
-        </span>
-        <h1 className="mt-3 text-xl sm:text-3xl font-extrabold tracking-tight text-slate-900 dark:text-white">
+    <div className="space-y-5">
+      {/* Compact Studio Header */}
+      <div className="pb-4 border-b border-zinc-200 dark:border-zinc-800">
+        <div className="inline-flex items-center gap-1.5 text-xs font-semibold text-sky-600 dark:text-sky-400">
+          <Clock className="w-3.5 h-3.5" strokeWidth={1.75} />
+          <span>{L('Subtitle Sync & YouTube Cinema Studio', 'استوديو مزامنة الترجمة وأفلام يوتيوب')}</span>
+        </div>
+        <h1 className="mt-1.5 text-xl sm:text-2xl font-bold tracking-tight text-zinc-900 dark:text-zinc-50">
           {L(
             'Sync subtitles to any release or YouTube movie with millisecond precision',
             'زامن الترجمة مع أي نسخة فيلم أو فيديو يوتيوب بدقة المللي ثانية'
           )}
         </h1>
-        <p className="mt-2 text-xs sm:text-sm text-slate-600 dark:text-slate-300 max-w-3xl leading-relaxed">
+        <p className="mt-1 text-xs sm:text-sm text-zinc-500 dark:text-zinc-400 max-w-3xl leading-relaxed">
           {L(
             'Upload an Arabic or foreign SRT file to synchronize it visually over a live YouTube movie with 1-click timing capture, auto-align it against YouTube captions, or extract YouTube captions directly for AI translation.',
             'ارفع ملف الترجمة العربي لمزامنته بصرياً فوق فيلم يوتيوب مباشرةً بنقرة زر واحدة، أو طابقه تلقائياً مع توقيت يوتيوب، أو استخرج ترجمة الفيلم من يوتيوب لترجمتها بالذكاء الاصطناعي.'
@@ -769,14 +768,19 @@ export function SubtitleSyncTool({ onSendToTranslator }: SubtitleSyncToolProps =
       {/* Step 1: Upload Subtitle File */}
       <div className={cardClass}>
         <div className="flex flex-wrap items-center justify-between gap-2 mb-3">
-          <h2 className="text-base font-bold text-slate-900 dark:text-white">
-            {L(
-              '1. Upload subtitle file (.SRT / .VTT)',
-              '1. ارفع ملف الترجمة المراد مزامنته (‎.SRT / ‎.VTT)'
-            )}
+          <h2 className="text-sm sm:text-base font-bold text-zinc-900 dark:text-zinc-50 flex items-center gap-2">
+            <span className="font-mono text-[11px] font-semibold px-1.5 py-0.5 rounded bg-sky-500/10 text-sky-700 dark:text-sky-400 border border-sky-500/25 tabular-nums">
+              01
+            </span>
+            <span>
+              {L(
+                'Upload subtitle file (.SRT / .VTT)',
+                'ارفع ملف الترجمة المراد مزامنته (‎.SRT / ‎.VTT)'
+              )}
+            </span>
           </h2>
           {mode === 'youtube' && !source && (
-            <span className="text-xs text-indigo-600 dark:text-indigo-400 font-medium">
+            <span className="text-xs text-sky-600 dark:text-sky-400 font-medium">
               {L(
                 'Optional if you only want to extract & translate YouTube captions below',
                 'اختياري إذا كنت تريد استخراج ترجمة الفيلم من رابط اليوتيوب بالأسفل'
@@ -798,20 +802,20 @@ export function SubtitleSyncTool({ onSendToTranslator }: SubtitleSyncToolProps =
           <button
             type="button"
             onClick={() => sourceInputRef.current?.click()}
-            className="w-full border-2 border-dashed border-slate-300 dark:border-slate-700 rounded-2xl py-7 flex flex-col items-center gap-2 text-sm text-slate-600 dark:text-slate-400 hover:border-indigo-400 hover:bg-indigo-50/40 dark:hover:bg-indigo-950/20 transition-colors"
+            className="w-full border border-dashed border-zinc-300 dark:border-zinc-700 rounded-lg py-7 flex flex-col items-center gap-2 text-sm text-zinc-600 dark:text-zinc-400 hover:border-sky-500/80 hover:bg-sky-50/40 dark:hover:bg-sky-950/20 bg-zinc-50/60 dark:bg-zinc-950/40 transition-colors"
           >
-            <Upload className="w-6 h-6 text-indigo-600 dark:text-indigo-400" />
-            <span className="font-semibold">
+            <Upload className="w-5 h-5 text-sky-600 dark:text-sky-400" strokeWidth={1.75} />
+            <span className="font-semibold text-zinc-900 dark:text-zinc-100">
               {L('Select .SRT or .VTT subtitle file', 'اختر ملف الترجمة ‎.SRT أو ‎.VTT')}
             </span>
           </button>
         ) : (
-          <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl bg-slate-50 dark:bg-slate-950/60 border border-slate-200 dark:border-slate-800 px-4 py-3">
+          <div className="flex flex-wrap items-center justify-between gap-3 rounded-md bg-zinc-50 dark:bg-zinc-950/60 border border-zinc-200 dark:border-zinc-800 px-4 py-3">
             <div className="text-sm">
-              <div className="font-semibold text-slate-900 dark:text-white break-all">
+              <div className="font-mono font-semibold text-zinc-900 dark:text-zinc-50 break-all">
                 {source.name}
               </div>
-              <div className="text-xs text-slate-500 dark:text-slate-400 tabular-nums">
+              <div className="text-xs font-mono text-zinc-500 dark:text-zinc-400 tabular-nums">
                 {source.parsed.format.toUpperCase()} • {cues.length} {L('entries', 'مقطع')} •{' '}
                 <bdi dir="ltr">
                   {msToCueTimestamp(cues[0].startMs)} →{' '}
@@ -825,7 +829,7 @@ export function SubtitleSyncTool({ onSendToTranslator }: SubtitleSyncToolProps =
                 setSource(null);
                 setReference(null);
               }}
-              className="p-2 rounded-lg text-slate-500 hover:bg-slate-200 dark:hover:bg-slate-800"
+              className="p-1.5 rounded-md text-zinc-500 hover:text-rose-600 hover:bg-zinc-200 dark:hover:bg-zinc-800 transition-colors"
               aria-label="Remove file"
             >
               <X className="w-4 h-4" />
@@ -842,10 +846,13 @@ export function SubtitleSyncTool({ onSendToTranslator }: SubtitleSyncToolProps =
 
       {/* Step 2: Sync Method & YouTube Cinema Studio */}
       <div className={cardClass}>
-        <h2 className="text-base font-bold text-slate-900 dark:text-white mb-3">
-          {L('2. Choose sync method', '2. اختر طريقة المزامنة')}
+        <h2 className="text-sm sm:text-base font-bold text-zinc-900 dark:text-zinc-50 mb-3 flex items-center gap-2">
+          <span className="font-mono text-[11px] font-semibold px-1.5 py-0.5 rounded bg-sky-500/10 text-sky-700 dark:text-sky-400 border border-sky-500/25 tabular-nums">
+            02
+          </span>
+          <span>{L('Choose sync method', 'اختر طريقة المزامنة')}</span>
         </h2>
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 mb-5">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5 mb-5">
           {modeTabs.map((tab) => {
             const Icon = tab.icon;
             const active = mode === tab.id;
@@ -854,17 +861,17 @@ export function SubtitleSyncTool({ onSendToTranslator }: SubtitleSyncToolProps =
                 key={tab.id}
                 type="button"
                 onClick={() => setMode(tab.id)}
-                className={`text-start rounded-xl border p-3.5 transition-all ${
+                className={`text-start rounded-md border p-3 transition-colors ${
                   active
-                    ? 'border-indigo-500 bg-indigo-50 dark:bg-indigo-950/40 ring-1 ring-indigo-500'
-                    : 'border-slate-200 dark:border-slate-800 hover:border-indigo-300 dark:hover:border-indigo-700'
+                    ? 'border-sky-600 dark:border-sky-500 bg-sky-500/10'
+                    : 'border-zinc-200 dark:border-zinc-800 bg-zinc-50/40 dark:bg-zinc-950/40 hover:border-sky-500/60 dark:hover:border-zinc-700'
                 }`}
               >
-                <div className="flex items-center gap-2 text-sm font-bold text-slate-900 dark:text-white">
-                  <Icon className="w-4 h-4 text-indigo-600 dark:text-indigo-400 shrink-0" />
+                <div className="flex items-center gap-2 text-xs sm:text-sm font-bold text-zinc-900 dark:text-zinc-50">
+                  <Icon className="w-4 h-4 text-sky-600 dark:text-sky-400 shrink-0" strokeWidth={1.75} />
                   <span className="truncate">{tab.title}</span>
                 </div>
-                <p className="mt-1 text-xs text-slate-500 dark:text-slate-400 leading-relaxed">
+                <p className="mt-1 text-xs text-zinc-500 dark:text-zinc-400 leading-relaxed">
                   {tab.desc}
                 </p>
               </button>
@@ -876,7 +883,7 @@ export function SubtitleSyncTool({ onSendToTranslator }: SubtitleSyncToolProps =
         {mode === 'youtube' && (
           <div className="space-y-5">
             {/* YouTube URL Input + Auto-Fetch Captions Bar */}
-            <div className="rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-950/50 p-4 space-y-3">
+            <div className="rounded-lg border border-zinc-200 dark:border-zinc-800 bg-zinc-50/70 dark:bg-zinc-950/50 p-4 space-y-3">
               <label className={labelClass}>
                 {L('YouTube Movie / Video Link', 'رابط الفيلم أو الفيديو على يوتيوب')}
               </label>
@@ -893,12 +900,12 @@ export function SubtitleSyncTool({ onSendToTranslator }: SubtitleSyncToolProps =
                   type="button"
                   disabled={!videoId || ytFetching}
                   onClick={handleFetchYouTubeCaptions}
-                  className="inline-flex items-center justify-center gap-2 px-4 py-2 rounded-xl text-xs sm:text-sm font-bold bg-indigo-600 hover:bg-indigo-700 disabled:opacity-50 text-white whitespace-nowrap shrink-0 transition-colors cursor-pointer"
+                  className="inline-flex items-center justify-center gap-2 px-4 py-2 rounded-md text-xs sm:text-sm font-semibold bg-sky-600 hover:bg-sky-700 dark:bg-sky-500 dark:hover:bg-sky-400 dark:text-zinc-950 disabled:opacity-50 text-white whitespace-nowrap shrink-0 transition-colors cursor-pointer"
                 >
                   {ytFetching ? (
                     <Loader2 className="w-4 h-4 animate-spin" />
                   ) : (
-                    <Wand2 className="w-4 h-4" />
+                    <Wand2 className="w-4 h-4" strokeWidth={1.75} />
                   )}
                   {source
                     ? L('Auto-Sync with YouTube Captions', 'مزامنة تلقائية مع نص يوتيوب')
@@ -907,9 +914,9 @@ export function SubtitleSyncTool({ onSendToTranslator }: SubtitleSyncToolProps =
                 <button
                   type="button"
                   onClick={() => setShowPasteBox((v) => !v)}
-                  className="inline-flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-semibold bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-200 border border-slate-300 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 whitespace-nowrap shrink-0 transition-colors"
+                  className="inline-flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-md text-xs font-semibold bg-white dark:bg-zinc-900 text-zinc-700 dark:text-zinc-200 border border-zinc-300 dark:border-zinc-700 hover:bg-zinc-100 dark:hover:bg-zinc-800 whitespace-nowrap shrink-0 transition-colors"
                 >
-                  <ClipboardPaste className="w-3.5 h-3.5" />
+                  <ClipboardPaste className="w-3.5 h-3.5" strokeWidth={1.75} />
                   {L('Paste Transcript', 'لصق نص يوتيوب')}
                 </button>
               </div>
@@ -926,18 +933,18 @@ export function SubtitleSyncTool({ onSendToTranslator }: SubtitleSyncToolProps =
 
               {ytFetchStatus && (
                 <div
-                  className={`rounded-xl px-3.5 py-2.5 text-xs flex items-start gap-2 border ${
+                  className={`rounded-md px-3.5 py-2.5 text-xs flex items-start gap-2 border ${
                     ytFetchStatus.type === 'success'
-                      ? 'bg-emerald-50 dark:bg-emerald-950/30 border-emerald-200 dark:border-emerald-800/60 text-emerald-800 dark:text-emerald-300'
+                      ? 'bg-emerald-500/10 border-emerald-500/25 text-emerald-800 dark:text-emerald-300'
                       : ytFetchStatus.type === 'warning'
-                      ? 'bg-amber-50 dark:bg-amber-950/30 border-amber-200 dark:border-amber-800/60 text-amber-800 dark:text-amber-300'
-                      : 'bg-rose-50 dark:bg-rose-950/30 border-rose-200 dark:border-rose-800/60 text-rose-800 dark:text-rose-300'
+                      ? 'bg-amber-500/10 border-amber-500/30 text-amber-800 dark:text-amber-300'
+                      : 'bg-rose-500/10 border-rose-500/30 text-rose-800 dark:text-rose-300'
                   }`}
                 >
                   {ytFetchStatus.type === 'success' ? (
-                    <CheckCircle2 className="w-4 h-4 shrink-0 mt-0.5" />
+                    <CheckCircle2 className="w-4 h-4 shrink-0 mt-0.5" strokeWidth={1.75} />
                   ) : (
-                    <AlertTriangle className="w-4 h-4 shrink-0 mt-0.5" />
+                    <AlertTriangle className="w-4 h-4 shrink-0 mt-0.5" strokeWidth={1.75} />
                   )}
                   <div className="flex-1 space-y-2">
                     <p className="leading-relaxed">{ytFetchStatus.text}</p>
@@ -947,9 +954,9 @@ export function SubtitleSyncTool({ onSendToTranslator }: SubtitleSyncToolProps =
                           <button
                             type="button"
                             onClick={handleSendExtractedToTranslator}
-                            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold bg-indigo-600 hover:bg-indigo-700 text-white shadow-xs transition-colors"
+                            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md text-xs font-semibold bg-sky-600 hover:bg-sky-700 dark:bg-sky-500 dark:hover:bg-sky-400 dark:text-zinc-950 text-white transition-colors"
                           >
-                            <Sparkles className="w-3.5 h-3.5" />
+                            <Wand2 className="w-3.5 h-3.5" strokeWidth={1.75} />
                             {L(
                               'Translate This YouTube Movie with AI',
                               'ترجم هذا الفيلم للعربية بالذكاء الاصطناعي'
@@ -959,9 +966,9 @@ export function SubtitleSyncTool({ onSendToTranslator }: SubtitleSyncToolProps =
                         <button
                           type="button"
                           onClick={handleDownloadYouTubeExtractedSrt}
-                          className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-white dark:bg-slate-900 text-slate-800 dark:text-slate-200 border border-slate-300 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors"
+                          className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md text-xs font-semibold bg-white dark:bg-zinc-900 text-zinc-800 dark:text-zinc-200 border border-zinc-300 dark:border-zinc-700 hover:bg-zinc-100 dark:hover:bg-zinc-800 transition-colors"
                         >
-                          <Download className="w-3.5 h-3.5" />
+                          <Download className="w-3.5 h-3.5" strokeWidth={1.75} />
                           {L(
                             `Download YouTube Captions (${ytFetchedCues.length} cues)`,
                             `تحميل نص يوتيوب الأصلي (${ytFetchedCues.length} مقطع)`
@@ -975,9 +982,9 @@ export function SubtitleSyncTool({ onSendToTranslator }: SubtitleSyncToolProps =
 
               {/* Collapsible Paste Transcript Box */}
               {showPasteBox && (
-                <div className="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-3.5 space-y-2.5">
+                <div className="rounded-md border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 p-3.5 space-y-2.5">
                   <div className="flex items-center justify-between">
-                    <span className="text-xs font-bold text-slate-800 dark:text-slate-200">
+                    <span className="text-xs font-bold text-zinc-800 dark:text-zinc-200">
                       {L(
                         'Paste YouTube Transcript (with timestamps) or SRT / VTT / XML',
                         'الصق نص يوتيوب مع التوقيت (من زر إظهار النص في يوتيوب) أو نص SRT / VTT'
@@ -986,7 +993,7 @@ export function SubtitleSyncTool({ onSendToTranslator }: SubtitleSyncToolProps =
                     <button
                       type="button"
                       onClick={() => setShowPasteBox(false)}
-                      className="text-xs text-slate-400 hover:text-slate-600 dark:hover:text-slate-200"
+                      className="text-xs text-zinc-400 hover:text-zinc-600 dark:hover:text-zinc-200"
                     >
                       <X className="w-4 h-4" />
                     </button>
@@ -1004,7 +1011,7 @@ export function SubtitleSyncTool({ onSendToTranslator }: SubtitleSyncToolProps =
                       type="button"
                       disabled={!pastedTranscript.trim()}
                       onClick={handleApplyPastedTranscript}
-                      className="px-3.5 py-1.5 rounded-lg text-xs font-bold bg-indigo-600 hover:bg-indigo-700 disabled:opacity-50 text-white transition-colors"
+                      className="px-3.5 py-1.5 rounded-md text-xs font-semibold bg-sky-600 hover:bg-sky-700 dark:bg-sky-500 dark:hover:bg-sky-400 dark:text-zinc-950 disabled:opacity-50 text-white transition-colors"
                     >
                       {L('Parse & Apply Timeline', 'تحليل وتطبيق التوقيت')}
                     </button>
@@ -1018,7 +1025,7 @@ export function SubtitleSyncTool({ onSendToTranslator }: SubtitleSyncToolProps =
               <div className="space-y-4">
                 <div
                   ref={playerWrapperRef}
-                  className={`relative w-full overflow-hidden rounded-2xl bg-black border border-slate-800 shadow-lg ${
+                  className={`relative w-full overflow-hidden rounded-lg bg-black border border-zinc-800 ${
                     isFullscreen ? 'flex flex-col justify-center h-screen' : 'aspect-video'
                   }`}
                 >
@@ -1031,7 +1038,7 @@ export function SubtitleSyncTool({ onSendToTranslator }: SubtitleSyncToolProps =
                       className="pointer-events-none absolute inset-x-4 bottom-12 sm:bottom-14 z-20 flex flex-col items-center text-center"
                     >
                       <div
-                        className={`max-w-4xl rounded-xl bg-black/80 px-4 py-2 text-white font-semibold leading-relaxed shadow-md border border-white/10 ${overlayFontClasses[overlayFontSize]}`}
+                        className={`max-w-4xl rounded-md bg-black/85 px-4 py-2 text-white font-semibold leading-relaxed border border-white/10 ${overlayFontClasses[overlayFontSize]}`}
                       >
                         {liveOverlayCues.map((c) => (
                           <div key={c.index} className="whitespace-pre-line">
@@ -1043,8 +1050,8 @@ export function SubtitleSyncTool({ onSendToTranslator }: SubtitleSyncToolProps =
                   )}
 
                   {/* Top-Right Cinema Fullscreen & Font Size Controls */}
-                  <div className="absolute top-3 end-3 z-20 flex items-center gap-1.5 bg-black/70 backdrop-blur-xs border border-white/15 rounded-xl px-2.5 py-1.5 text-white">
-                    <Subtitles className="w-3.5 h-3.5 text-indigo-400" />
+                  <div className="absolute top-3 end-3 z-20 flex items-center gap-1.5 bg-black/75 border border-white/15 rounded-md px-2.5 py-1.5 text-white">
+                    <Subtitles className="w-3.5 h-3.5 text-sky-400" strokeWidth={1.75} />
                     {(['sm', 'md', 'lg', 'xl'] as const).map((sz) => (
                       <button
                         key={sz}
@@ -1052,8 +1059,8 @@ export function SubtitleSyncTool({ onSendToTranslator }: SubtitleSyncToolProps =
                         onClick={() => setOverlayFontSize(sz)}
                         className={`px-1.5 py-0.5 rounded text-[10px] font-bold uppercase transition-colors ${
                           overlayFontSize === sz
-                            ? 'bg-indigo-600 text-white'
-                            : 'text-slate-300 hover:text-white'
+                            ? 'bg-sky-500 text-zinc-950'
+                            : 'text-zinc-300 hover:text-white'
                         }`}
                       >
                         {sz}
@@ -1081,19 +1088,19 @@ export function SubtitleSyncTool({ onSendToTranslator }: SubtitleSyncToolProps =
                 </div>
 
                 {/* Live Fine-Tune Nudge Controls & Current Player Clock */}
-                <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/80 dark:bg-slate-950/60 px-4 py-3">
+                <div className="flex flex-wrap items-center justify-between gap-3 rounded-md border border-zinc-200 dark:border-zinc-800 bg-zinc-50/80 dark:bg-zinc-950/60 px-4 py-3">
                   <div className="flex items-center gap-2 text-xs">
-                    <span className="font-bold text-slate-700 dark:text-slate-300">
+                    <span className="font-bold text-zinc-700 dark:text-zinc-300">
                       {L('Video Clock:', 'وقت الفيديو الحالي:')}
                     </span>
                     <span
                       dir="ltr"
-                      className="px-2.5 py-1 rounded-lg font-mono font-bold tabular-nums bg-white dark:bg-slate-900 text-indigo-600 dark:text-indigo-400 border border-slate-200 dark:border-slate-800"
+                      className="px-2.5 py-1 rounded font-mono font-bold tabular-nums bg-white dark:bg-zinc-900 text-sky-600 dark:text-sky-400 border border-zinc-200 dark:border-zinc-800"
                     >
                       {msToCueTimestamp(currentVideoMs, 'vtt')}
                     </span>
                     {!playerReady && (
-                      <span className="text-slate-400">
+                      <span className="text-zinc-400">
                         {L('(Press play on the video)', '(شغّل الفيديو لالتقاط الوقت)')}
                       </span>
                     )}
@@ -1101,7 +1108,7 @@ export function SubtitleSyncTool({ onSendToTranslator }: SubtitleSyncToolProps =
 
                   {source && (
                     <div className="flex flex-wrap items-center gap-1.5">
-                      <span className="text-xs font-semibold text-slate-600 dark:text-slate-400 me-1">
+                      <span className="text-xs font-semibold text-zinc-600 dark:text-zinc-400 me-1">
                         {L('Live Nudge:', 'ضبط فوري للترجمة:')}
                       </span>
                       {[-2, -0.5, -0.1, 0.1, 0.5, 2].map((step) => (
@@ -1112,7 +1119,7 @@ export function SubtitleSyncTool({ onSendToTranslator }: SubtitleSyncToolProps =
                           onClick={() =>
                             setYtFineOffsetSec((prev) => Math.round((prev + step) * 100) / 100)
                           }
-                          className="px-2 py-1 rounded-lg text-xs font-semibold tabular-nums bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-200 hover:bg-indigo-50 dark:hover:bg-indigo-950/50 border border-slate-200 dark:border-slate-700 transition-colors"
+                          className="px-2 py-1 rounded font-mono text-xs font-semibold tabular-nums bg-white dark:bg-zinc-900 text-zinc-700 dark:text-zinc-200 hover:bg-sky-500/10 hover:border-sky-500/40 border border-zinc-200 dark:border-zinc-700 transition-colors"
                         >
                           {step > 0 ? `+${step}s` : `${step}s`}
                         </button>
@@ -1121,7 +1128,7 @@ export function SubtitleSyncTool({ onSendToTranslator }: SubtitleSyncToolProps =
                         <button
                           type="button"
                           onClick={() => setYtFineOffsetSec(0)}
-                          className="px-2 py-1 rounded-lg text-xs font-semibold text-rose-600 dark:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-950/40"
+                          className="px-2 py-1 rounded text-xs font-mono font-semibold text-rose-600 dark:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-950/40"
                         >
                           {L('Reset', 'تصفير')} ({ytFineOffsetSec > 0 ? `+${ytFineOffsetSec}s` : `${ytFineOffsetSec}s`})
                         </button>
@@ -1132,16 +1139,16 @@ export function SubtitleSyncTool({ onSendToTranslator }: SubtitleSyncToolProps =
 
                 {/* One-Click Visual Line Capture (when user uploaded an SRT file) */}
                 {source && (
-                  <div className="rounded-xl border border-indigo-200/80 dark:border-indigo-900/50 bg-indigo-50/40 dark:bg-indigo-950/20 p-4 space-y-4">
+                  <div className="rounded-lg border border-sky-500/30 bg-sky-500/5 p-4 space-y-4">
                     <div className="flex flex-wrap items-center justify-between gap-2">
                       <div>
-                        <h3 className="text-sm font-bold text-slate-900 dark:text-white">
+                        <h3 className="text-sm font-bold text-zinc-900 dark:text-zinc-50">
                           {L(
                             'One-Click Visual Sync (Guaranteed 100% Accurate)',
                             'المزامنة البصرية بنقرة واحدة (مضمونة 100% مع أي فيلم يوتيوب)'
                           )}
                         </h3>
-                        <p className="text-xs text-slate-600 dark:text-slate-400 mt-0.5">
+                        <p className="text-xs text-zinc-600 dark:text-zinc-400 mt-0.5">
                           {L(
                             'Play the YouTube movie above. The moment the actor speaks Line A, click "Capture Current Video Time". For long movies with frame-rate drift, also capture Line B near the end.',
                             'شغّل الفيلم بالأعلى، ولحظة نطق الممثل للسطر الأول اضغط «التقط وقت الفيديو الحالي». وللأفلام الطويلة التي يزداد فيها الانحراف، التقط السطر الثاني قرب النهاية أيضاً.'
@@ -1205,17 +1212,17 @@ export function SubtitleSyncTool({ onSendToTranslator }: SubtitleSyncToolProps =
                             <button
                               type="button"
                               onClick={() => handleCaptureVideoTimeForAnchor(n as 1 | 2)}
-                              className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-bold bg-indigo-600 hover:bg-indigo-700 text-white shadow-xs transition-colors cursor-pointer"
+                              className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-md text-xs font-semibold bg-sky-600 hover:bg-sky-700 dark:bg-sky-500 dark:hover:bg-sky-400 dark:text-zinc-950 text-white transition-colors cursor-pointer"
                             >
-                              <Crosshair className="w-3.5 h-3.5" />
+                              <Crosshair className="w-3.5 h-3.5" strokeWidth={1.75} />
                               {L('Capture Current Video Time', 'التقط وقت الفيديو الحالي')}
                             </button>
                             <button
                               type="button"
                               onClick={() => handleSeekPlayerToMs(syncedStartMs)}
-                              className="inline-flex items-center gap-1 px-3 py-2 rounded-xl text-xs font-semibold bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-200 border border-slate-300 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors"
+                              className="inline-flex items-center gap-1 px-3 py-2 rounded-md text-xs font-semibold bg-white dark:bg-zinc-900 text-zinc-700 dark:text-zinc-200 border border-zinc-300 dark:border-zinc-700 hover:bg-zinc-100 dark:hover:bg-zinc-800 transition-colors"
                             >
-                              <Play className="w-3 h-3" />
+                              <Play className="w-3 h-3" strokeWidth={1.75} />
                               {L('Test Line', 'اختبر السطر')}
                             </button>
                           </div>
@@ -1223,12 +1230,12 @@ export function SubtitleSyncTool({ onSendToTranslator }: SubtitleSyncToolProps =
                       );
                     })}
 
-                    <label className="flex items-center gap-2 text-xs text-slate-700 dark:text-slate-300 cursor-pointer pt-1">
+                    <label className="flex items-center gap-2 text-xs text-zinc-700 dark:text-zinc-300 cursor-pointer pt-1">
                       <input
                         type="checkbox"
                         checked={useSecondAnchor}
                         onChange={(e) => setUseSecondAnchor(e.target.checked)}
-                        className="rounded"
+                        className="rounded accent-sky-600 dark:accent-sky-500"
                       />
                       {L(
                         'Also capture a second line near the end to fix frame-rate speed drift (FPS)',
@@ -1246,7 +1253,7 @@ export function SubtitleSyncTool({ onSendToTranslator }: SubtitleSyncToolProps =
         {mode === 'anchors' && (
           <div className="space-y-5">
             {!source ? (
-              <p className="text-xs text-slate-500 dark:text-slate-400">
+              <p className="text-xs text-zinc-500 dark:text-zinc-400">
                 {L(
                   'Upload your out-of-sync subtitle file in Step 1 above first.',
                   'ارفع ملف الترجمة غير المتزامن في الخطوة 1 بالأعلى أولاً.'
@@ -1254,7 +1261,7 @@ export function SubtitleSyncTool({ onSendToTranslator }: SubtitleSyncToolProps =
               </p>
             ) : (
               <>
-                <p className="text-xs text-slate-600 dark:text-slate-400 leading-relaxed">
+                <p className="text-xs text-zinc-600 dark:text-zinc-400 leading-relaxed">
                   {L(
                     'Play your video, find the moment the selected line is spoken, and type that time. One line fixes a constant delay; adding a second line near the end also fixes frame-rate drift. Avoid credit lines such as "Subtitles by…".',
                     'شغّل فيلمك، وابحث عن لحظة نطق السطر المختار، واكتب ذلك الوقت. سطر واحد يصلح التأخير الثابت، وإضافة سطر ثانٍ قرب النهاية يصلح أيضاً انحراف معدل الإطارات. تجنب أسطر الحقوق مثل "ترجمة فلان".'
@@ -1306,12 +1313,12 @@ export function SubtitleSyncTool({ onSendToTranslator }: SubtitleSyncToolProps =
                   );
                 })}
 
-                <label className="flex items-center gap-2 text-xs text-slate-700 dark:text-slate-300 cursor-pointer">
+                <label className="flex items-center gap-2 text-xs text-zinc-700 dark:text-zinc-300 cursor-pointer">
                   <input
                     type="checkbox"
                     checked={useSecondAnchor}
                     onChange={(e) => setUseSecondAnchor(e.target.checked)}
-                    className="rounded"
+                    className="rounded accent-sky-600 dark:accent-sky-500"
                   />
                   {L(
                     'Use a second line to also fix frame-rate drift (recommended)',
@@ -1327,7 +1334,7 @@ export function SubtitleSyncTool({ onSendToTranslator }: SubtitleSyncToolProps =
         {mode === 'fps' && (
           <div className="space-y-4">
             {!source ? (
-              <p className="text-xs text-slate-500 dark:text-slate-400">
+              <p className="text-xs text-zinc-500 dark:text-zinc-400">
                 {L(
                   'Upload your out-of-sync subtitle file in Step 1 above first.',
                   'ارفع ملف الترجمة غير المتزامن في الخطوة 1 بالأعلى أولاً.'
@@ -1393,15 +1400,15 @@ export function SubtitleSyncTool({ onSendToTranslator }: SubtitleSyncToolProps =
                         const cur = Number(offsetSeconds.replace(',', '.')) || 0;
                         setOffsetSeconds(String(Math.round((cur + step) * 1000) / 1000));
                       }}
-                      className="px-2.5 py-1 rounded-lg text-xs font-semibold tabular-nums bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 hover:bg-slate-200 dark:hover:bg-slate-700 border border-slate-200 dark:border-slate-700"
+                      className="px-2.5 py-1 rounded font-mono text-xs font-semibold tabular-nums bg-zinc-100 dark:bg-zinc-800 text-zinc-700 dark:text-zinc-200 hover:bg-zinc-200 dark:hover:bg-zinc-700 border border-zinc-200 dark:border-zinc-700 transition-colors"
                     >
                       {step > 0 ? `+${step}s` : `${step}s`}
                     </button>
                   ))}
                 </div>
-                <p className="text-xs text-amber-700 dark:text-amber-400 bg-amber-50 dark:bg-amber-950/30 border border-amber-200 dark:border-amber-800/60 rounded-xl p-3 leading-relaxed">
+                <p className="text-xs text-amber-800 dark:text-amber-300 bg-amber-500/10 border border-amber-500/25 rounded-md p-3 leading-relaxed">
                   {L(
-                    'Note: most BluRay and WEB-DL movie releases are both 23.976 fps, so the difference is usually only a constant offset. If the delay grows over time, the frame rates differ — or use "Auto Sync by Spoken Lines" to detect both automatically.',
+                    'Note: most BluRay and WEB-DL movie releases are both 23.976 fps, so the difference is usually only a constant offset. If the delay grows over time, the frame rates differ, or use "Auto Sync by Spoken Lines" to detect both automatically.',
                     'ملاحظة: معظم نسخ BluRay وWEB-DL للأفلام تعمل بنفس السرعة 23.976، لذلك يكون الفرق غالباً إزاحة ثابتة فقط. إذا كان التأخير يزداد مع مرور الوقت فهذا يعني اختلاف معدل الإطارات، أو استخدم "المزامنة التلقائية بالجمل" لاكتشاف الاثنين تلقائياً.'
                   )}
                 </p>
@@ -1414,7 +1421,7 @@ export function SubtitleSyncTool({ onSendToTranslator }: SubtitleSyncToolProps =
         {mode === 'reference' && (
           <div className="space-y-3">
             {!source ? (
-              <p className="text-xs text-slate-500 dark:text-slate-400">
+              <p className="text-xs text-zinc-500 dark:text-zinc-400">
                 {L(
                   'Upload your out-of-sync subtitle file in Step 1 above first.',
                   'ارفع ملف الترجمة غير المتزامن في الخطوة 1 بالأعلى أولاً.'
@@ -1422,7 +1429,7 @@ export function SubtitleSyncTool({ onSendToTranslator }: SubtitleSyncToolProps =
               </p>
             ) : (
               <>
-                <p className="text-xs text-slate-600 dark:text-slate-400 leading-relaxed">
+                <p className="text-xs text-zinc-600 dark:text-zinc-400 leading-relaxed">
                   {L(
                     'Upload any subtitle (any language) that is already in sync with your video. If both files have the same number of entries, timings are copied exactly; otherwise non-dialogue credits/music are filtered out and speech-cadence correlation aligns both offset and frame-rate drift.',
                     'ارفع أي ملف ترجمة (بأي لغة) متزامن مسبقاً مع فيلمك. إذا تطابق عدد المقاطع يتم نسخ التوقيت حرفياً، وإلا يتم استبعاد شارات البداية والموسيقى ومطابقة إيقاع الحوار لتصحيح الإزاحة وانحراف معدل الإطارات تلقائياً.'
@@ -1441,28 +1448,28 @@ export function SubtitleSyncTool({ onSendToTranslator }: SubtitleSyncToolProps =
                 <button
                   type="button"
                   onClick={() => referenceInputRef.current?.click()}
-                  className="inline-flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-semibold bg-slate-100 dark:bg-slate-800 text-slate-800 dark:text-slate-100 hover:bg-slate-200 dark:hover:bg-slate-700 border border-slate-200 dark:border-slate-700"
+                  className="inline-flex items-center gap-2 px-4 py-2 rounded-md text-sm font-semibold bg-zinc-100 dark:bg-zinc-800 text-zinc-800 dark:text-zinc-100 hover:bg-zinc-200 dark:hover:bg-zinc-700 border border-zinc-200 dark:border-zinc-700 transition-colors"
                 >
-                  <Upload className="w-4 h-4" />
+                  <Upload className="w-4 h-4" strokeWidth={1.75} />
                   {reference
                     ? reference.name
                     : L('Select synced reference file', 'اختر الملف المرجعي المتزامن')}
                 </button>
                 {reference && computation?.method && (
-                  <p className="text-xs text-slate-600 dark:text-slate-400">
+                  <p className="text-xs text-zinc-600 dark:text-zinc-400">
                     {computation.method === 'exact_copy'
                       ? L(
-                          `Entry counts match (${cues.length}) — timings copied 1-to-1.`,
-                          `عدد المقاطع متطابق (${cues.length}) — تم نسخ التوقيت حرفياً.`
+                          `Entry counts match (${cues.length}): timings copied 1-to-1.`,
+                          `عدد المقاطع متطابق (${cues.length}): تم نسخ التوقيت حرفياً.`
                         )
                       : computation.method === 'cadence_correlation'
                       ? L(
-                          `Entry counts differ (${cues.length} vs ${reference.parsed.cues.length}) — aligned via smart speech-cadence correlation.`,
-                          `عدد المقاطع مختلف (${cues.length} مقابل ${reference.parsed.cues.length}) — تمت المزامنة الذكية عبر مطابقة بصمة الحوار.`
+                          `Entry counts differ (${cues.length} vs ${reference.parsed.cues.length}): aligned via smart speech-cadence correlation.`,
+                          `عدد المقاطع مختلف (${cues.length} مقابل ${reference.parsed.cues.length}): تمت المزامنة الذكية عبر مطابقة بصمة الحوار.`
                         )
                       : L(
-                          `Entry counts differ (${cues.length} vs ${reference.parsed.cues.length}) — aligned using filtered first and last spoken dialogue lines.`,
-                          `عدد المقاطع مختلف (${cues.length} مقابل ${reference.parsed.cues.length}) — تمت المحاذاة بأول وآخر جملة حوار حقيقية.`
+                          `Entry counts differ (${cues.length} vs ${reference.parsed.cues.length}): aligned using filtered first and last spoken dialogue lines.`,
+                          `عدد المقاطع مختلف (${cues.length} مقابل ${reference.parsed.cues.length}): تمت المحاذاة بأول وآخر جملة حوار حقيقية.`
                         )}
                   </p>
                 )}
@@ -1475,12 +1482,15 @@ export function SubtitleSyncTool({ onSendToTranslator }: SubtitleSyncToolProps =
       {/* Step 3: Result Preview & Download */}
       {source && (
         <div className={cardClass}>
-          <h2 className="text-base font-bold text-slate-900 dark:text-white mb-3">
-            {L('3. Preview & download synced subtitle', '3. معاينة وتحميل الترجمة المتزامنة')}
+          <h2 className="text-sm sm:text-base font-bold text-zinc-900 dark:text-zinc-50 mb-3 flex items-center gap-2">
+            <span className="font-mono text-[11px] font-semibold px-1.5 py-0.5 rounded bg-sky-500/10 text-sky-700 dark:text-sky-400 border border-sky-500/25 tabular-nums">
+              03
+            </span>
+            <span>{L('Preview & download synced subtitle', 'معاينة وتحميل الترجمة المتزامنة')}</span>
           </h2>
 
           {!computation && (
-            <p className="text-xs text-slate-500 dark:text-slate-400">
+            <p className="text-xs text-zinc-500 dark:text-zinc-400">
               {mode === 'reference'
                 ? L('Upload a reference file to continue.', 'ارفع ملفاً مرجعياً للمتابعة.')
                 : L(
@@ -1500,22 +1510,22 @@ export function SubtitleSyncTool({ onSendToTranslator }: SubtitleSyncToolProps =
           {computation && !computation.error && (
             <div className="space-y-4">
               {computation.transform && (
-                <div className="flex flex-wrap gap-2 text-xs tabular-nums">
+                <div className="flex flex-wrap gap-2 text-xs font-mono tabular-nums">
                   <span
                     dir="ltr"
-                    className="px-2.5 py-1 rounded-lg bg-indigo-50 dark:bg-indigo-950/50 text-indigo-700 dark:text-indigo-300 border border-indigo-200 dark:border-indigo-800/60"
+                    className="px-2.5 py-1 rounded bg-sky-500/10 text-sky-700 dark:text-sky-300 border border-sky-500/25"
                   >
                     {L('Offset', 'الإزاحة')}: {computation.transform.offsetMs >= 0 ? '+' : ''}
                     {(computation.transform.offsetMs / 1000).toFixed(3)}s
                   </span>
                   <span
                     dir="ltr"
-                    className="px-2.5 py-1 rounded-lg bg-indigo-50 dark:bg-indigo-950/50 text-indigo-700 dark:text-indigo-300 border border-indigo-200 dark:border-indigo-800/60"
+                    className="px-2.5 py-1 rounded bg-sky-500/10 text-sky-700 dark:text-sky-300 border border-sky-500/25"
                   >
                     {L('Speed factor', 'معامل السرعة')}: ×{computation.transform.scale.toFixed(5)}
                   </span>
                   {computation.method === 'cadence_correlation' && (
-                    <span className="px-2.5 py-1 rounded-lg bg-emerald-50 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800/60">
+                    <span className="px-2.5 py-1 rounded bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 border border-emerald-500/25">
                       {L('Smart Speech-Cadence Match', 'مطابقة ذكية ببصمة الحوار')}
                     </span>
                   )}
@@ -1532,30 +1542,30 @@ export function SubtitleSyncTool({ onSendToTranslator }: SubtitleSyncToolProps =
                 </p>
               )}
 
-              <div className="overflow-x-auto rounded-xl border border-slate-200 dark:border-slate-800">
+              <div className="overflow-x-auto rounded-md border border-zinc-200 dark:border-zinc-800">
                 <table className="w-full text-xs">
-                  <thead className="bg-slate-50 dark:bg-slate-950/60 text-slate-600 dark:text-slate-400">
+                  <thead className="bg-zinc-50 dark:bg-zinc-950/60 text-zinc-600 dark:text-zinc-400">
                     <tr>
-                      <th className="px-3 py-2 text-start">#</th>
+                      <th className="px-3 py-2 text-start font-mono">#</th>
                       <th className="px-3 py-2 text-start">{L('Before', 'قبل')}</th>
                       <th className="px-3 py-2 text-start">{L('After', 'بعد')}</th>
                       <th className="px-3 py-2 text-start">{L('Text', 'النص')}</th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
+                  <tbody className="divide-y divide-zinc-200/80 dark:divide-zinc-800/80">
                     {previewIndices.map((i) => (
                       <tr
                         key={i}
                         onClick={() =>
                           videoId && handleSeekPlayerToMs(computation.cues[i].startMs)
                         }
-                        className={`text-slate-800 dark:text-slate-200 ${
+                        className={`text-zinc-800 dark:text-zinc-200 ${
                           videoId
-                            ? 'cursor-pointer hover:bg-indigo-50/50 dark:hover:bg-indigo-950/30'
+                            ? 'cursor-pointer hover:bg-sky-500/5'
                             : ''
                         }`}
                       >
-                        <td className="px-3 py-2 tabular-nums">{cues[i].index}</td>
+                        <td className="px-3 py-2 font-mono tabular-nums">{cues[i].index}</td>
                         <td
                           className="px-3 py-2 font-mono tabular-nums text-rose-600 dark:text-rose-400"
                           dir="ltr"
@@ -1590,16 +1600,16 @@ export function SubtitleSyncTool({ onSendToTranslator }: SubtitleSyncToolProps =
                   type="button"
                   disabled={!canDownload}
                   onClick={handleDownload}
-                  className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl text-sm font-bold bg-indigo-600 hover:bg-indigo-700 disabled:opacity-50 text-white shadow-sm transition-colors"
+                  className="inline-flex items-center gap-2 px-4 py-2 rounded-md text-sm font-semibold bg-sky-600 hover:bg-sky-700 dark:bg-sky-500 dark:hover:bg-sky-400 dark:text-zinc-950 disabled:opacity-50 text-white transition-colors"
                 >
-                  <Download className="w-4 h-4" />
+                  <Download className="w-4 h-4" strokeWidth={1.75} />
                   {L('Download synced subtitle', 'تحميل الترجمة المتزامنة')}
                 </button>
-                <span className="text-xs text-emerald-700 dark:text-emerald-400 flex items-center gap-1">
-                  <CheckCircle2 className="w-3.5 h-3.5" />
+                <span className="text-xs text-emerald-700 dark:text-emerald-400 flex items-center gap-1 tabular-nums">
+                  <CheckCircle2 className="w-3.5 h-3.5" strokeWidth={1.75} />
                   {L(
-                    `${cues.length} entries — text unchanged`,
-                    `${cues.length} مقطع — النص دون تغيير`
+                    `${cues.length} entries, text unchanged`,
+                    `${cues.length} مقطع، النص دون تغيير`
                   )}
                 </span>
               </div>

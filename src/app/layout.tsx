@@ -1,5 +1,5 @@
 import type { Metadata } from 'next';
-import { Inter, Cairo } from 'next/font/google';
+import { Inter, Cairo, JetBrains_Mono } from 'next/font/google';
 import './globals.css';
 import { AppProvider } from '@/context/AppContext';
 
@@ -12,6 +12,12 @@ const inter = Inter({
 const cairo = Cairo({
   variable: '--font-cairo',
   subsets: ['arabic', 'latin'],
+  display: 'swap',
+});
+
+const jetbrainsMono = JetBrains_Mono({
+  variable: '--font-mono',
+  subsets: ['latin'],
   display: 'swap',
 });
 
@@ -28,7 +34,7 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="en" dir="ltr" className="dark" suppressHydrationWarning>
-      <body className={`${inter.variable} ${cairo.variable} antialiased`}>
+      <body className={`${inter.variable} ${cairo.variable} ${jetbrainsMono.variable} antialiased`}>
         <AppProvider>{children}</AppProvider>
       </body>
     </html>

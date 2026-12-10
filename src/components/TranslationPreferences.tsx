@@ -5,7 +5,6 @@ import {
   SlidersHorizontal,
   ChevronDown,
   Check,
-  Sparkles,
 } from 'lucide-react';
 import { useApp } from '@/context/AppContext';
 import {
@@ -62,50 +61,51 @@ export function TranslationPreferences({
   };
 
   return (
-    <div className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/90 dark:border-slate-800/90 shadow-xs overflow-hidden transition-all">
+    <div className="bg-white dark:bg-zinc-900 rounded-lg border border-zinc-200/90 dark:border-zinc-800/90 overflow-hidden transition-colors">
       {/* Collapsible Header */}
       <button
         type="button"
         onClick={() => setIsOpen(!isOpen)}
-        className="w-full p-5 flex items-center justify-between gap-4 text-start hover:bg-slate-50/70 dark:hover:bg-slate-800/40 transition-colors"
+        aria-expanded={isOpen}
+        aria-label={t.preferences.toggleButton}
+        className="w-full p-4 text-start hover:bg-zinc-50 dark:hover:bg-zinc-800/40 transition-colors"
       >
-        <div className="flex items-start gap-3">
-          <span className="w-6 h-6 rounded-full bg-indigo-600 text-white text-xs font-bold inline-flex items-center justify-center shrink-0 mt-0.5">
-            4
-          </span>
-          <div>
-            <div className="flex flex-wrap items-center gap-2">
-              <h2 className="text-base font-bold text-slate-900 dark:text-white">
-                {t.steps.step4Title}
-              </h2>
-              <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-medium bg-emerald-50 dark:bg-emerald-950/70 text-emerald-700 dark:text-emerald-300 border border-emerald-200/60 dark:border-emerald-800/60">
-                <Sparkles className="w-3 h-3" />
-                {t.preferences.styles[preferences.style].title}
-              </span>
-            </div>
-            <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
-              {t.preferences.defaultNote}
-            </p>
+        <div className="flex items-center justify-between gap-2 w-full">
+          <div className="flex items-center gap-2 min-w-0">
+            <span className="font-mono text-[11px] font-semibold px-1.5 py-0.5 rounded bg-sky-500/10 text-sky-700 dark:text-sky-400 border border-sky-500/25 tabular-nums shrink-0">
+              04
+            </span>
+            <h2 className="text-sm font-bold text-zinc-900 dark:text-zinc-50 truncate">
+              {t.steps.step4Title}
+            </h2>
+          </div>
+
+          <div className="flex items-center gap-1.5 text-sky-600 dark:text-sky-400 shrink-0">
+            <SlidersHorizontal className="w-3.5 h-3.5" strokeWidth={1.75} />
+            <ChevronDown
+              className={`w-4 h-4 transition-transform ${isOpen ? 'rotate-180' : ''}`}
+            />
           </div>
         </div>
 
-        <div className="flex items-center gap-2 text-xs font-semibold text-indigo-600 dark:text-indigo-400 shrink-0">
-          <SlidersHorizontal className="w-4 h-4" />
-          <span className="hidden sm:inline">{t.preferences.toggleButton}</span>
-          <ChevronDown
-            className={`w-4 h-4 transition-transform ${isOpen ? 'rotate-180' : ''}`}
-          />
+        <div className="mt-2 space-y-1.5">
+          <span className="inline-flex items-center px-2 py-0.5 rounded text-[11px] font-semibold bg-sky-500/10 text-sky-700 dark:text-sky-300 border border-sky-500/25">
+            {t.preferences.styles[preferences.style].title}
+          </span>
+          <p className="text-xs text-zinc-500 dark:text-zinc-400 leading-relaxed">
+            {t.preferences.defaultNote}
+          </p>
         </div>
       </button>
 
       {isOpen && (
-        <div className="px-5 pb-6 pt-2 border-t border-slate-200/80 dark:border-slate-800/80 space-y-6">
+        <div className="px-4 pb-5 pt-3 border-t border-zinc-200/80 dark:border-zinc-800/80 space-y-5">
           {/* Translation Style Selector */}
           <div>
-            <label className="block text-xs sm:text-sm font-bold text-slate-800 dark:text-slate-200 mb-2.5">
+            <label className="block text-xs font-bold text-zinc-800 dark:text-zinc-200 mb-2">
               {t.preferences.styleLabel}
             </label>
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-2.5">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
               {STYLE_KEYS.map((styleKey) => {
                 const active = preferences.style === styleKey;
                 const info = t.preferences.styles[styleKey];
@@ -119,23 +119,23 @@ export function TranslationPreferences({
                         style: styleKey,
                       })
                     }
-                    className={`p-3 rounded-xl border text-start transition-all ${
+                    className={`p-2.5 rounded-md border text-start transition-colors ${
                       active
-                        ? 'border-indigo-600 dark:border-indigo-400 bg-indigo-50/50 dark:bg-indigo-950/40 ring-2 ring-indigo-500/20'
-                        : 'border-slate-200 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-950/40 hover:border-indigo-300'
+                        ? 'border-sky-600 dark:border-sky-500 bg-sky-500/10'
+                        : 'border-zinc-200 dark:border-zinc-800 bg-zinc-50/60 dark:bg-zinc-950/50 hover:border-sky-500/60'
                     }`}
                   >
                     <div className="flex items-center justify-between gap-2">
-                      <span className="text-xs font-bold text-slate-900 dark:text-white">
+                      <span className="text-xs font-bold text-zinc-900 dark:text-zinc-50">
                         {info.title}
                       </span>
                       {active && (
-                        <span className="w-4 h-4 rounded-full bg-indigo-600 text-white flex items-center justify-center shrink-0">
-                          <Check className="w-2.5 h-2.5" />
+                        <span className="w-4 h-4 rounded-full bg-sky-600 dark:bg-sky-500 text-white dark:text-zinc-950 flex items-center justify-center shrink-0">
+                          <Check className="w-2.5 h-2.5" strokeWidth={2.5} />
                         </span>
                       )}
                     </div>
-                    <p className="text-[11px] text-slate-500 dark:text-slate-400 mt-1 line-clamp-2">
+                    <p className="text-[11px] text-zinc-500 dark:text-zinc-400 mt-1 line-clamp-2">
                       {info.desc}
                     </p>
                   </button>
@@ -146,10 +146,10 @@ export function TranslationPreferences({
 
           {/* 7 Contextual Localization Rule Checkboxes */}
           <div>
-            <label className="block text-xs sm:text-sm font-bold text-slate-800 dark:text-slate-200 mb-2.5">
+            <label className="block text-xs font-bold text-zinc-800 dark:text-zinc-200 mb-2">
               {t.preferences.rulesTitle}
             </label>
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-2.5">
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-1 gap-2">
               {RULE_KEYS.map((ruleKey) => {
                 const checked = preferences[ruleKey];
                 return (
@@ -157,22 +157,22 @@ export function TranslationPreferences({
                     key={ruleKey}
                     type="button"
                     onClick={() => toggleRule(ruleKey)}
-                    className={`flex items-center gap-3 p-3 rounded-xl border text-start transition-colors ${
+                    className={`flex items-center gap-2.5 p-2.5 rounded-md border text-start transition-colors ${
                       checked
-                        ? 'border-indigo-200 dark:border-indigo-900/80 bg-indigo-50/30 dark:bg-indigo-950/25 text-slate-900 dark:text-slate-100'
-                        : 'border-slate-200 dark:border-slate-800 bg-slate-50/40 dark:bg-slate-950/40 text-slate-500 dark:text-slate-400'
+                        ? 'border-sky-500/40 bg-sky-500/5 text-zinc-900 dark:text-zinc-100'
+                        : 'border-zinc-200 dark:border-zinc-800 bg-zinc-50/50 dark:bg-zinc-950/40 text-zinc-500 dark:text-zinc-400'
                     }`}
                   >
                     <div
-                      className={`w-5 h-5 rounded-md flex items-center justify-center shrink-0 border transition-colors ${
+                      className={`w-4 h-4 rounded flex items-center justify-center shrink-0 border transition-colors ${
                         checked
-                          ? 'bg-indigo-600 border-indigo-600 text-white'
-                          : 'border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900'
+                          ? 'bg-sky-600 border-sky-600 dark:bg-sky-500 dark:border-sky-500 text-white dark:text-zinc-950'
+                          : 'border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-900'
                       }`}
                     >
-                      {checked && <Check className="w-3.5 h-3.5" />}
+                      {checked && <Check className="w-3 h-3" strokeWidth={2.5} />}
                     </div>
-                    <span className="text-xs sm:text-sm font-medium">
+                    <span className="text-xs font-medium">
                       {t.preferences.rules[ruleKey]}
                     </span>
                   </button>
@@ -182,11 +182,11 @@ export function TranslationPreferences({
           </div>
 
           {/* Chunking & Custom Translator Notes */}
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-4 pt-2 border-t border-slate-200/60 dark:border-slate-800/60">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-1 gap-3.5 pt-3 border-t border-zinc-200/80 dark:border-zinc-800/80">
             <div>
-              <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1.5">
+              <label className="block text-xs font-semibold text-zinc-700 dark:text-zinc-300 mb-1.5">
                 {t.preferences.batchSizeLabel}:{' '}
-                <span className="text-indigo-600 dark:text-indigo-400 font-bold">
+                <span className="font-mono tabular-nums text-sky-600 dark:text-sky-400 font-bold">
                   {preferences.batchSize}
                 </span>
               </label>
@@ -202,9 +202,9 @@ export function TranslationPreferences({
                     batchSize: Number(e.target.value),
                   })
                 }
-                className="w-full accent-indigo-600"
+                className="w-full accent-sky-600 dark:accent-sky-500"
               />
-              <div className="flex justify-between text-[11px] text-slate-400 mt-0.5">
+              <div className="flex justify-between font-mono tabular-nums text-[11px] text-zinc-400 mt-0.5">
                 <span>{uiLang === 'ar' ? '10 (دقة قصوى)' : '10 (High Detail)'}</span>
                 <span>{uiLang === 'ar' ? '35 (متوازن)' : '35 (Balanced)'}</span>
                 <span>{uiLang === 'ar' ? '60 (سريع)' : '60 (Fast)'}</span>
@@ -212,9 +212,9 @@ export function TranslationPreferences({
             </div>
 
             <div>
-              <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1.5">
+              <label className="block text-xs font-semibold text-zinc-700 dark:text-zinc-300 mb-1.5">
                 {t.preferences.overlapSizeLabel}:{' '}
-                <bdi dir="ltr" className="text-indigo-600 dark:text-indigo-400 font-bold">
+                <bdi dir="ltr" className="font-mono tabular-nums text-sky-600 dark:text-sky-400 font-bold">
                   ±{preferences.contextOverlapSize}
                 </bdi>
               </label>
@@ -230,9 +230,9 @@ export function TranslationPreferences({
                     contextOverlapSize: Number(e.target.value),
                   })
                 }
-                className="w-full accent-indigo-600"
+                className="w-full accent-sky-600 dark:accent-sky-500"
               />
-              <div className="flex justify-between text-[11px] text-slate-400 mt-0.5">
+              <div className="flex justify-between font-mono tabular-nums text-[11px] text-zinc-400 mt-0.5">
                 <span>{uiLang === 'ar' ? '±3 أسطر' : '±3 lines'}</span>
                 <span>{uiLang === 'ar' ? '±6 أسطر' : '±6 lines'}</span>
                 <span>{uiLang === 'ar' ? '±12 سطراً' : '±12 lines'}</span>
@@ -240,7 +240,7 @@ export function TranslationPreferences({
             </div>
 
             <div>
-              <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1.5">
+              <label className="block text-xs font-semibold text-zinc-700 dark:text-zinc-300 mb-1.5">
                 {t.preferences.customInstructionsLabel}
               </label>
               <input
@@ -253,7 +253,7 @@ export function TranslationPreferences({
                   })
                 }
                 placeholder={t.preferences.customInstructionsPlaceholder}
-                className="w-full px-3 py-2 rounded-xl text-xs bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 text-slate-900 dark:text-white focus:outline-none focus:border-indigo-500"
+                className="w-full px-3 py-2 rounded-md text-xs bg-zinc-50 dark:bg-zinc-950 border border-zinc-200 dark:border-zinc-800 text-zinc-900 dark:text-zinc-50 focus:outline-none focus:border-sky-500"
               />
             </div>
           </div>

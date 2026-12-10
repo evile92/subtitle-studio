@@ -11,11 +11,9 @@ import {
   ShieldCheck,
   History,
   FileEdit,
-  Sparkles,
+  Subtitles,
   Menu,
   X,
-  AlertCircle,
-  CheckCircle2,
   Clock,
 } from 'lucide-react';
 import { useApp, ThemeMode } from '@/context/AppContext';
@@ -52,8 +50,8 @@ export function Navbar({
   const ThemeIcon = theme === 'dark' ? Moon : theme === 'light' ? Sun : Monitor;
 
   return (
-    <header className="sticky top-0 z-40 w-full border-b border-slate-200/80 dark:border-slate-800/80 bg-white/90 dark:bg-slate-950/90 backdrop-blur-md transition-colors">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-3">
+    <header className="sticky top-0 z-40 w-full border-b border-zinc-200 dark:border-zinc-800 bg-white/95 dark:bg-zinc-950/95 transition-colors">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-14 flex items-center justify-between gap-3">
         {/* Brand Logo & Configurable Name */}
         <div className="flex items-center gap-3 shrink-0 min-w-0">
           <button
@@ -61,27 +59,21 @@ export function Navbar({
             onClick={() => onNavigate('dashboard')}
             className="flex items-center gap-2.5 text-start group focus:outline-none min-w-0"
           >
-            <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-indigo-50/80 to-purple-50/80 dark:from-slate-900 dark:to-indigo-950/80 p-1 flex items-center justify-center shadow-xs border border-indigo-100 dark:border-indigo-900/60 group-hover:scale-105 transition-transform shrink-0">
+            <div className="w-8 h-8 rounded-md bg-zinc-100 dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 p-1 flex items-center justify-center shrink-0 transition-colors group-hover:border-sky-500/60">
               <Image
                 src="/icon.png"
                 alt="Subtitle Studio Logo"
-                width={32}
-                height={32}
+                width={24}
+                height={24}
                 priority
-                className="w-8 h-8 object-contain"
+                className="w-6 h-6 object-contain"
               />
             </div>
-            <div className="min-w-0 max-w-[170px] sm:max-w-xs md:max-w-[200px] lg:max-w-xs">
-              <div className="font-bold text-base sm:text-lg tracking-tight text-slate-900 dark:text-white flex items-center gap-2">
+            <div className="min-w-0 max-w-[180px] sm:max-w-xs md:max-w-[200px] lg:max-w-xs">
+              <div className="font-bold text-sm sm:text-base tracking-tight text-zinc-900 dark:text-zinc-50 flex items-center gap-2">
                 <span className="truncate">{appName}</span>
-                <bdi
-                  dir="ltr"
-                  className="hidden sm:inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-medium bg-indigo-50 text-indigo-700 dark:bg-indigo-950/80 dark:text-indigo-300 border border-indigo-200/60 dark:border-indigo-800/60 shrink-0"
-                >
-                  AI SRT
-                </bdi>
               </div>
-              <p className="text-[11px] text-slate-500 dark:text-slate-400 hidden lg:block truncate">
+              <p className="text-[11px] text-zinc-500 dark:text-zinc-400 hidden lg:block truncate leading-tight">
                 {t.tagline}
               </p>
             </div>
@@ -89,17 +81,17 @@ export function Navbar({
         </div>
 
         {/* Desktop Navigation */}
-        <nav className="hidden md:flex items-center gap-1 bg-slate-100/80 dark:bg-slate-900/80 p-1 rounded-xl border border-slate-200/60 dark:border-slate-800/60 shrink-0">
+        <nav className="hidden md:flex items-center gap-1 bg-zinc-100 dark:bg-zinc-900 p-1 rounded-lg border border-zinc-200/80 dark:border-zinc-800 shrink-0">
           <button
             type="button"
             onClick={() => onNavigate('dashboard')}
-            className={`flex items-center gap-2 px-3.5 py-1.5 rounded-lg text-sm font-medium whitespace-nowrap shrink-0 transition-all ${
+            className={`flex items-center gap-1.5 px-3 py-1 rounded-md text-xs sm:text-sm font-medium whitespace-nowrap shrink-0 transition-colors ${
               activeView === 'dashboard'
-                ? 'bg-white dark:bg-slate-800 text-indigo-600 dark:text-indigo-400 shadow-xs'
-                : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200'
+                ? 'bg-white dark:bg-zinc-800 text-zinc-900 dark:text-sky-400 shadow-2xs'
+                : 'text-zinc-600 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-200'
             }`}
           >
-            <Sparkles className="w-4 h-4 shrink-0" />
+            <Subtitles className="w-4 h-4 shrink-0" strokeWidth={1.75} />
             <span className="whitespace-nowrap">{t.nav.dashboard}</span>
           </button>
 
@@ -107,13 +99,13 @@ export function Navbar({
             <button
               type="button"
               onClick={() => onNavigate('workspace')}
-              className={`flex items-center gap-2 px-3.5 py-1.5 rounded-lg text-sm font-medium whitespace-nowrap shrink-0 transition-all ${
+              className={`flex items-center gap-1.5 px-3 py-1 rounded-md text-xs sm:text-sm font-medium whitespace-nowrap shrink-0 transition-colors ${
                 activeView === 'workspace' || activeView === 'progress'
-                  ? 'bg-white dark:bg-slate-800 text-indigo-600 dark:text-indigo-400 shadow-xs'
-                  : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200'
+                  ? 'bg-white dark:bg-zinc-800 text-zinc-900 dark:text-sky-400 shadow-2xs'
+                  : 'text-zinc-600 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-200'
               }`}
             >
-              <FileEdit className="w-4 h-4 shrink-0" />
+              <FileEdit className="w-4 h-4 shrink-0" strokeWidth={1.75} />
               <span className="whitespace-nowrap">{t.nav.workspace}</span>
             </button>
           )}
@@ -121,53 +113,52 @@ export function Navbar({
           <button
             type="button"
             onClick={() => onNavigate('history')}
-            className={`flex items-center gap-2 px-3.5 py-1.5 rounded-lg text-sm font-medium whitespace-nowrap shrink-0 transition-all ${
+            className={`flex items-center gap-1.5 px-3 py-1 rounded-md text-xs sm:text-sm font-medium whitespace-nowrap shrink-0 transition-colors ${
               activeView === 'history'
-                ? 'bg-white dark:bg-slate-800 text-indigo-600 dark:text-indigo-400 shadow-xs'
-                : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200'
+                ? 'bg-white dark:bg-zinc-800 text-zinc-900 dark:text-sky-400 shadow-2xs'
+                : 'text-zinc-600 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-200'
             }`}
           >
-            <History className="w-4 h-4 shrink-0" />
+            <History className="w-4 h-4 shrink-0" strokeWidth={1.75} />
             <span className="whitespace-nowrap">{t.nav.history}</span>
           </button>
 
           <button
             type="button"
             onClick={() => onNavigate('sync')}
-            className={`flex items-center gap-2 px-3.5 py-1.5 rounded-lg text-sm font-medium whitespace-nowrap shrink-0 transition-all ${
+            className={`flex items-center gap-1.5 px-3 py-1 rounded-md text-xs sm:text-sm font-medium whitespace-nowrap shrink-0 transition-colors ${
               activeView === 'sync'
-                ? 'bg-white dark:bg-slate-800 text-indigo-600 dark:text-indigo-400 shadow-xs'
-                : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200'
+                ? 'bg-white dark:bg-zinc-800 text-zinc-900 dark:text-sky-400 shadow-2xs'
+                : 'text-zinc-600 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-200'
             }`}
           >
-            <Clock className="w-4 h-4 shrink-0" />
+            <Clock className="w-4 h-4 shrink-0" strokeWidth={1.75} />
             <span className="whitespace-nowrap">{t.nav.sync}</span>
           </button>
         </nav>
 
         {/* Right Controls: AI Status, Language Switcher, Theme Switcher, Settings */}
-        <div className="hidden md:flex items-center gap-2 shrink-0">
-          {/* AI Engine Status Badge */}
+        <div className="hidden md:flex items-center gap-1.5 shrink-0">
+          {/* AI Engine Status Indicator */}
           <button
             type="button"
             onClick={onOpenSettings}
-            className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium border transition-colors ${
+            className={`flex items-center gap-2 px-2.5 py-1.5 rounded-md text-xs font-medium border transition-colors ${
               aiConfig?.isConfigured
-                ? 'bg-emerald-50/80 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-300 border-emerald-200 dark:border-emerald-800/70 hover:bg-emerald-100/80'
-                : 'bg-amber-50/90 dark:bg-amber-950/50 text-amber-800 dark:text-amber-300 border-amber-300 dark:border-amber-800 hover:bg-amber-100'
+                ? 'bg-zinc-50 dark:bg-zinc-900 text-zinc-700 dark:text-zinc-200 border-zinc-200 dark:border-zinc-800 hover:border-zinc-300 dark:hover:border-zinc-700'
+                : 'bg-amber-50 dark:bg-amber-950/40 text-amber-800 dark:text-amber-300 border-amber-300/80 dark:border-amber-800/70 hover:bg-amber-100/80 dark:hover:bg-amber-950/60'
             }`}
             title={aiConfig?.isConfigured ? `${aiConfig.provider.toUpperCase()} (${aiConfig.model})` : t.nav.aiMissing}
           >
+            <span
+              className={`w-2 h-2 rounded-full shrink-0 ${
+                aiConfig?.isConfigured ? 'bg-emerald-500' : 'bg-amber-500'
+              }`}
+            />
             {aiConfig?.isConfigured ? (
-              <>
-                <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" />
-                <span>{aiConfig.provider.toUpperCase()}</span>
-              </>
+              <span className="font-mono tracking-tight">{aiConfig.provider.toUpperCase()}</span>
             ) : (
-              <>
-                <AlertCircle className="w-3.5 h-3.5 text-amber-600 dark:text-amber-400" />
-                <span>{t.nav.aiMissing}</span>
-              </>
+              <span>{t.nav.aiMissing}</span>
             )}
           </button>
 
@@ -175,10 +166,10 @@ export function Navbar({
           <button
             type="button"
             onClick={() => setUiLang(uiLang === 'en' ? 'ar' : 'en')}
-            className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-100 dark:bg-slate-900 text-slate-700 dark:text-slate-200 hover:bg-slate-200 dark:hover:bg-slate-800 border border-slate-200/80 dark:border-slate-800 transition-colors"
+            className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-md text-xs font-semibold bg-zinc-100 dark:bg-zinc-900 text-zinc-700 dark:text-zinc-200 hover:bg-zinc-200 dark:hover:bg-zinc-800 border border-zinc-200/80 dark:border-zinc-800 transition-colors"
             title="Switch Interface Language (English / العربية)"
           >
-            <Globe className="w-3.5 h-3.5 text-indigo-600 dark:text-indigo-400" />
+            <Globe className="w-3.5 h-3.5 text-sky-600 dark:text-sky-400" strokeWidth={1.75} />
             <span>{uiLang === 'en' ? 'العربية' : 'English'}</span>
           </button>
 
@@ -186,33 +177,33 @@ export function Navbar({
           <button
             type="button"
             onClick={cycleTheme}
-            className="p-2 rounded-lg bg-slate-100 dark:bg-slate-900 text-slate-700 dark:text-slate-200 hover:bg-slate-200 dark:hover:bg-slate-800 border border-slate-200/80 dark:border-slate-800 transition-colors"
+            className="p-1.5 rounded-md bg-zinc-100 dark:bg-zinc-900 text-zinc-700 dark:text-zinc-200 hover:bg-zinc-200 dark:hover:bg-zinc-800 border border-zinc-200/80 dark:border-zinc-800 transition-colors"
             title={`Theme: ${theme.toUpperCase()}`}
             aria-label="Toggle theme"
           >
-            <ThemeIcon className="w-4 h-4" />
+            <ThemeIcon className="w-4 h-4" strokeWidth={1.75} />
           </button>
 
           {/* Privacy Notice */}
           <button
             type="button"
             onClick={onOpenPrivacy}
-            className="p-2 rounded-lg bg-slate-100 dark:bg-slate-900 text-slate-700 dark:text-slate-200 hover:bg-slate-200 dark:hover:bg-slate-800 border border-slate-200/80 dark:border-slate-800 transition-colors"
+            className="p-1.5 rounded-md bg-zinc-100 dark:bg-zinc-900 text-zinc-700 dark:text-zinc-200 hover:bg-zinc-200 dark:hover:bg-zinc-800 border border-zinc-200/80 dark:border-zinc-800 transition-colors"
             title={t.nav.privacy}
             aria-label={t.nav.privacy}
           >
-            <ShieldCheck className="w-4 h-4" />
+            <ShieldCheck className="w-4 h-4" strokeWidth={1.75} />
           </button>
 
           {/* Settings Button */}
           <button
             type="button"
             onClick={onOpenSettings}
-            className="p-2 rounded-lg bg-slate-100 dark:bg-slate-900 text-slate-700 dark:text-slate-200 hover:bg-slate-200 dark:hover:bg-slate-800 border border-slate-200/80 dark:border-slate-800 transition-colors"
+            className="p-1.5 rounded-md bg-zinc-100 dark:bg-zinc-900 text-zinc-700 dark:text-zinc-200 hover:bg-zinc-200 dark:hover:bg-zinc-800 border border-zinc-200/80 dark:border-zinc-800 transition-colors"
             title={t.nav.settings}
             aria-label={t.nav.settings}
           >
-            <Settings className="w-4 h-4" />
+            <Settings className="w-4 h-4" strokeWidth={1.75} />
           </button>
         </div>
 
@@ -221,22 +212,22 @@ export function Navbar({
           <button
             type="button"
             onClick={() => setUiLang(uiLang === 'en' ? 'ar' : 'en')}
-            className="px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-slate-100 dark:bg-slate-900 text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-slate-800"
+            className="px-2.5 py-1.5 rounded-md text-xs font-semibold bg-zinc-100 dark:bg-zinc-900 text-zinc-700 dark:text-zinc-200 border border-zinc-200 dark:border-zinc-800"
           >
             {uiLang === 'en' ? 'عربي' : 'EN'}
           </button>
           <button
             type="button"
             onClick={cycleTheme}
-            className="p-2 rounded-lg bg-slate-100 dark:bg-slate-900 text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-slate-800"
+            className="p-1.5 rounded-md bg-zinc-100 dark:bg-zinc-900 text-zinc-700 dark:text-zinc-200 border border-zinc-200 dark:border-zinc-800"
             aria-label="Toggle theme"
           >
-            <ThemeIcon className="w-4 h-4" />
+            <ThemeIcon className="w-4 h-4" strokeWidth={1.75} />
           </button>
           <button
             type="button"
             onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-            className="p-2 rounded-lg bg-slate-100 dark:bg-slate-900 text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-slate-800"
+            className="p-1.5 rounded-md bg-zinc-100 dark:bg-zinc-900 text-zinc-700 dark:text-zinc-200 border border-zinc-200 dark:border-zinc-800"
             aria-label="Open menu"
           >
             {mobileMenuOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
@@ -246,20 +237,20 @@ export function Navbar({
 
       {/* Responsive Mobile Navigation Drawer */}
       {mobileMenuOpen && (
-        <div className="md:hidden border-t border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-950 px-4 py-3 space-y-2">
+        <div className="md:hidden border-t border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-950 px-4 py-3 space-y-1.5">
           <button
             type="button"
             onClick={() => {
               onNavigate('dashboard');
               setMobileMenuOpen(false);
             }}
-            className={`w-full flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-sm font-medium ${
+            className={`w-full flex items-center gap-2.5 px-3 py-2 rounded-md text-sm font-medium ${
               activeView === 'dashboard'
-                ? 'bg-indigo-50 dark:bg-indigo-950/60 text-indigo-600 dark:text-indigo-400'
-                : 'text-slate-700 dark:text-slate-300'
+                ? 'bg-sky-500/10 text-sky-700 dark:text-sky-400'
+                : 'text-zinc-700 dark:text-zinc-300'
             }`}
           >
-            <Sparkles className="w-4 h-4" />
+            <Subtitles className="w-4 h-4" strokeWidth={1.75} />
             <span>{t.nav.dashboard}</span>
           </button>
 
@@ -270,13 +261,13 @@ export function Navbar({
                 onNavigate('workspace');
                 setMobileMenuOpen(false);
               }}
-              className={`w-full flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-sm font-medium ${
+              className={`w-full flex items-center gap-2.5 px-3 py-2 rounded-md text-sm font-medium ${
                 activeView === 'workspace' || activeView === 'progress'
-                  ? 'bg-indigo-50 dark:bg-indigo-950/60 text-indigo-600 dark:text-indigo-400'
-                  : 'text-slate-700 dark:text-slate-300'
+                  ? 'bg-sky-500/10 text-sky-700 dark:text-sky-400'
+                  : 'text-zinc-700 dark:text-zinc-300'
               }`}
             >
-              <FileEdit className="w-4 h-4" />
+              <FileEdit className="w-4 h-4" strokeWidth={1.75} />
               <span>{t.nav.workspace}</span>
             </button>
           )}
@@ -287,13 +278,13 @@ export function Navbar({
               onNavigate('history');
               setMobileMenuOpen(false);
             }}
-            className={`w-full flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-sm font-medium ${
+            className={`w-full flex items-center gap-2.5 px-3 py-2 rounded-md text-sm font-medium ${
               activeView === 'history'
-                ? 'bg-indigo-50 dark:bg-indigo-950/60 text-indigo-600 dark:text-indigo-400'
-                : 'text-slate-700 dark:text-slate-300'
+                ? 'bg-sky-500/10 text-sky-700 dark:text-sky-400'
+                : 'text-zinc-700 dark:text-zinc-300'
             }`}
           >
-            <History className="w-4 h-4" />
+            <History className="w-4 h-4" strokeWidth={1.75} />
             <span>{t.nav.history}</span>
           </button>
 
@@ -303,37 +294,38 @@ export function Navbar({
               onNavigate('sync');
               setMobileMenuOpen(false);
             }}
-            className={`w-full flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-sm font-medium ${
+            className={`w-full flex items-center gap-2.5 px-3 py-2 rounded-md text-sm font-medium ${
               activeView === 'sync'
-                ? 'bg-indigo-50 dark:bg-indigo-950/60 text-indigo-600 dark:text-indigo-400'
-                : 'text-slate-700 dark:text-slate-300'
+                ? 'bg-sky-500/10 text-sky-700 dark:text-sky-400'
+                : 'text-zinc-700 dark:text-zinc-300'
             }`}
           >
-            <Clock className="w-4 h-4" />
+            <Clock className="w-4 h-4" strokeWidth={1.75} />
             <span>{t.nav.sync}</span>
           </button>
 
-          <div className="pt-2 border-t border-slate-200 dark:border-slate-800 flex flex-col gap-2">
+          <div className="pt-2 border-t border-zinc-200 dark:border-zinc-800 flex flex-col gap-1.5">
             <button
               type="button"
               onClick={() => {
                 onOpenSettings();
                 setMobileMenuOpen(false);
               }}
-              className="w-full flex items-center justify-between px-3 py-2.5 rounded-xl text-sm font-medium bg-slate-100 dark:bg-slate-900 text-slate-700 dark:text-slate-200"
+              className="w-full flex items-center justify-between px-3 py-2 rounded-md text-sm font-medium bg-zinc-100 dark:bg-zinc-900 text-zinc-700 dark:text-zinc-200"
             >
               <span className="flex items-center gap-2">
-                <Settings className="w-4 h-4" />
+                <Settings className="w-4 h-4" strokeWidth={1.75} />
                 {t.nav.settings}
               </span>
-              <span
-                className={`text-xs px-2 py-0.5 rounded-full ${
-                  aiConfig?.isConfigured
-                    ? 'bg-emerald-100 text-emerald-800 dark:bg-emerald-950 dark:text-emerald-300'
-                    : 'bg-amber-100 text-amber-800 dark:bg-amber-950 dark:text-amber-300'
-                }`}
-              >
-                {aiConfig?.isConfigured ? aiConfig.provider.toUpperCase() : t.nav.aiMissing}
+              <span className="inline-flex items-center gap-1.5 text-xs font-mono">
+                <span
+                  className={`w-2 h-2 rounded-full ${
+                    aiConfig?.isConfigured ? 'bg-emerald-500' : 'bg-amber-500'
+                  }`}
+                />
+                <span>
+                  {aiConfig?.isConfigured ? aiConfig.provider.toUpperCase() : t.nav.aiMissing}
+                </span>
               </span>
             </button>
 
@@ -343,9 +335,9 @@ export function Navbar({
                 onOpenPrivacy();
                 setMobileMenuOpen(false);
               }}
-              className="w-full flex items-center gap-2 px-3 py-2.5 rounded-xl text-sm font-medium text-slate-600 dark:text-slate-400"
+              className="w-full flex items-center gap-2 px-3 py-2 rounded-md text-sm font-medium text-zinc-600 dark:text-zinc-400"
             >
-              <ShieldCheck className="w-4 h-4" />
+              <ShieldCheck className="w-4 h-4" strokeWidth={1.75} />
               <span>{t.nav.privacy}</span>
             </button>
           </div>

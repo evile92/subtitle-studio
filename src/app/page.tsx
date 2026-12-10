@@ -2,13 +2,8 @@
 
 import React, { useEffect, useRef, useState, useSyncExternalStore } from 'react';
 import {
-  Sparkles,
   Play,
   AlertCircle,
-  ShieldCheck,
-  Layers,
-  BookOpen,
-  Languages,
   Loader2,
   Mail,
   KeyRound,
@@ -731,7 +726,7 @@ export default function HomePage() {
   };
 
   return (
-    <div className="min-h-screen flex flex-col bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-slate-100 transition-colors">
+    <div className="min-h-screen flex flex-col bg-[#f7f7f5] dark:bg-zinc-950 text-zinc-900 dark:text-zinc-100 transition-colors">
       <Navbar
         activeView={activeView}
         onNavigate={setActiveView}
@@ -741,96 +736,46 @@ export default function HomePage() {
         onOpenPrivacy={() => setPrivacyOpen(true)}
       />
 
-      <main className="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
-        {/* VIEW 1: MAIN TRANSLATION DASHBOARD */}
+      <main className="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-5 sm:py-6">
+        {/* VIEW 1: MAIN TRANSLATION WORKBENCH */}
         {activeView === 'dashboard' && (
-          <div className="space-y-6">
-            {/* Hero Banner with Dynamic Light/Dark Theme Support */}
-            <div className="rounded-3xl bg-gradient-to-br from-indigo-50/80 via-white to-sky-50/60 dark:from-indigo-950 dark:via-slate-900 dark:to-slate-950 text-slate-900 dark:text-white p-6 sm:p-8 border border-indigo-100 dark:border-indigo-500/20 shadow-sm dark:shadow-md relative overflow-hidden transition-colors">
-              <div className="relative z-10 space-y-5">
-                <div className="max-w-3xl space-y-3">
-                  <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-indigo-100/90 dark:bg-indigo-500/20 text-indigo-700 dark:text-indigo-300 border border-indigo-200 dark:border-indigo-400/30">
-                    <Sparkles className="w-3.5 h-3.5" />
-                    {t.hero.badge}
-                  </span>
-                  <h1 className="text-2xl sm:text-3xl lg:text-4xl font-extrabold tracking-tight leading-tight text-slate-900 dark:text-white">
-                    {t.hero.title}
-                  </h1>
-                  <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
-                    {t.hero.subtitle}
-                  </p>
-                  <div className="flex flex-wrap items-center gap-2.5">
-                    <p className="inline-flex items-start sm:items-center gap-2 text-xs text-indigo-800 dark:text-indigo-200 bg-white/75 dark:bg-white/5 border border-indigo-200/70 dark:border-indigo-400/20 rounded-xl px-3.5 py-2">
-                      <KeyRound className="w-3.5 h-3.5 text-indigo-600 dark:text-indigo-400 shrink-0 mt-0.5 sm:mt-0" />
-                      <span>
-                        {uiLang === 'ar'
-                          ? 'أحضر مفتاحك الخاص (Gemini مجاني، أو DeepSeek / OpenAI / Claude) — تكلفة ترجمة فيلم كامل بضعة سنتات فقط، ومفتاحك يبقى في متصفحك.'
-                          : 'Bring your own Gemini (free tier), DeepSeek, OpenAI, or Claude key — a full movie costs only a few cents, and your key stays in your browser.'}
-                      </span>
-                    </p>
-                    <button
-                      type="button"
-                      onClick={() => handleOpenDemoSample('detective-drama')}
-                      className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-semibold bg-indigo-600 hover:bg-indigo-700 text-white shadow-xs transition-colors shrink-0"
-                    >
-                      <MonitorPlay className="w-3.5 h-3.5 shrink-0" />
-                      <span>
-                        {uiLang === 'ar'
-                          ? 'استعرض معاينة حية جاهزة (بدون مفتاح)'
-                          : 'Explore Live Demo (No Key Needed)'}
-                      </span>
-                    </button>
-                  </div>
-                </div>
-
-                {/* Feature Highlights */}
-                <div className="flex flex-wrap items-center gap-2.5 text-xs font-medium text-slate-700 dark:text-slate-200">
-                  {[
-                    {
-                      icon: BookOpen,
-                      iconClass: 'text-indigo-600 dark:text-indigo-400',
-                      label: uiLang === 'ar' ? 'تحليل القصة كاملة' : 'Full-Script Analysis',
-                    },
-                    {
-                      icon: Languages,
-                      iconClass: 'text-emerald-600 dark:text-emerald-400',
-                      label: uiLang === 'ar' ? 'محرك تعريب احترافي' : 'Native Arabic Engine',
-                    },
-                    {
-                      icon: Layers,
-                      iconClass: 'text-amber-600 dark:text-amber-400',
-                      label: uiLang === 'ar' ? 'نوافذ سياق متداخلة' : 'Context Window Chunks',
-                    },
-                    {
-                      icon: ShieldCheck,
-                      iconClass: 'text-sky-600 dark:text-sky-400',
-                      label: uiLang === 'ar' ? 'حفظ 100% للتوقيت' : '100% SRT Sync Intact',
-                    },
-                  ].map(({ icon: Icon, iconClass, label }) => (
-                    <div
-                      key={label}
-                      className="inline-flex items-center gap-2 whitespace-nowrap bg-white/85 dark:bg-white/5 px-3.5 py-2 rounded-xl border border-slate-200/80 dark:border-white/10 shadow-xs dark:shadow-none"
-                    >
-                      <Icon className={`w-3.5 h-3.5 shrink-0 ${iconClass}`} />
-                      <span>{label}</span>
-                    </div>
-                  ))}
-                </div>
+          <div className="space-y-5">
+            {/* Compact Studio Header Strip */}
+            <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3 pb-4 border-b border-zinc-200 dark:border-zinc-800">
+              <div className="space-y-1 max-w-2xl">
+                <h1 className="text-xl sm:text-2xl font-bold tracking-tight text-zinc-900 dark:text-zinc-50">
+                  {t.hero.title}
+                </h1>
+                <p className="text-xs sm:text-sm text-zinc-500 dark:text-zinc-400">
+                  {t.hero.subtitle}
+                </p>
               </div>
+              <button
+                type="button"
+                onClick={() => handleOpenDemoSample('detective-drama')}
+                className="inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-md text-xs font-semibold bg-zinc-900 hover:bg-zinc-800 text-white dark:bg-zinc-800 dark:hover:bg-zinc-700 dark:text-zinc-100 border border-zinc-800 dark:border-zinc-700 transition-colors shrink-0"
+              >
+                <MonitorPlay className="w-3.5 h-3.5 shrink-0 text-sky-400" strokeWidth={1.75} />
+                <span>
+                  {uiLang === 'ar'
+                    ? 'معاينة حية جاهزة'
+                    : 'Explore Live Demo'}
+                </span>
+              </button>
             </div>
 
             {/* First Step: Connect AI Key Notice when not configured */}
             {isKeyExplicitlyMissing && (
-              <div className="p-4 sm:p-5 rounded-2xl bg-amber-50 dark:bg-amber-950/40 border border-amber-200 dark:border-amber-800/80 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-                <div className="flex items-start gap-3">
-                  <AlertCircle className="w-5 h-5 text-amber-600 dark:text-amber-400 shrink-0 mt-0.5" />
-                  <div className="text-xs sm:text-sm space-y-1">
-                    <p className="font-bold text-amber-900 dark:text-amber-200">
+              <div className="p-3.5 sm:p-4 rounded-lg bg-amber-50/70 dark:bg-amber-950/25 border border-amber-300/80 dark:border-amber-800/70 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                <div className="flex items-start gap-2.5">
+                  <AlertCircle className="w-4 h-4 text-amber-600 dark:text-amber-400 shrink-0 mt-0.5" strokeWidth={1.75} />
+                  <div className="text-xs sm:text-sm space-y-0.5">
+                    <p className="font-semibold text-amber-950 dark:text-amber-200">
                       {uiLang === 'ar'
                         ? 'الخطوة التمهيدية: اربط مفتاح الذكاء الاصطناعي لبدء الترجمة'
                         : 'First Step: Connect Your AI Key to Translate'}
                     </p>
-                    <p className="text-amber-800 dark:text-amber-300">
+                    <p className="text-xs text-amber-800 dark:text-amber-300/90">
                       {uiLang === 'ar' ? (
                         <>
                           الصق مفتاح Gemini مجاني (يمكنك استخراجه خلال دقيقة من{' '}
@@ -864,114 +809,120 @@ export default function HomePage() {
                 <button
                   type="button"
                   onClick={() => setSettingsOpen(true)}
-                  className="px-4 py-2.5 rounded-xl text-xs font-semibold bg-amber-600 hover:bg-amber-700 text-white shrink-0 inline-flex items-center justify-center gap-1.5"
+                  className="px-3.5 py-2 rounded-md text-xs font-semibold bg-amber-600 hover:bg-amber-700 text-white dark:bg-amber-500 dark:hover:bg-amber-400 dark:text-zinc-950 shrink-0 inline-flex items-center justify-center gap-1.5 transition-colors"
                 >
-                  <KeyRound className="w-3.5 h-3.5" />
+                  <KeyRound className="w-3.5 h-3.5" strokeWidth={1.75} />
                   <span>{t.nav.aiMissing}</span>
                 </button>
               </div>
             )}
 
-            {/* Step 1: Upload Subtitle File */}
-            <UploadZone
-              uploadedFile={uploadedFile}
-              onFileAccepted={(fileState) => {
-                setUploadedFile(fileState);
-                setStartError(null);
-              }}
-              onClearFile={() => setUploadedFile(null)}
-              onOpenDemoSample={(sampleId) => handleOpenDemoSample(sampleId)}
-            />
-
-            {/* Step 2 & Step 3: Language & Arabic Variety Selectors */}
-            <LanguageSelectors
-              sourceLanguage={sourceLanguage}
-              onChangeSourceLanguage={setSourceLanguage}
-              detectedLanguage={uploadedFile?.parseResult.detectedLanguage}
-              targetLanguage={targetLanguage}
-              onChangeTargetLanguage={setTargetLanguage}
-              arabicDialect={arabicDialect}
-              onChangeArabicDialect={setArabicDialect}
-            />
-
-            {/* Step 4: Translation Style & Preferences */}
-            <TranslationPreferences
-              preferences={preferences}
-              onChangePreferences={setPreferences}
-            />
-
-            {startError && (
-              <div className="p-4 rounded-xl bg-rose-50 dark:bg-rose-950/40 border border-rose-200 dark:border-rose-800 text-xs sm:text-sm text-rose-700 dark:text-rose-300">
-                {startError}
+            {/* Workbench 2-Column Split */}
+            <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+              {/* Primary Workspace: Source Script Upload & Cue Preview */}
+              <div className="lg:col-span-7 space-y-4">
+                <UploadZone
+                  uploadedFile={uploadedFile}
+                  onFileAccepted={(fileState) => {
+                    setUploadedFile(fileState);
+                    setStartError(null);
+                  }}
+                  onClearFile={() => setUploadedFile(null)}
+                  onOpenDemoSample={(sampleId) => handleOpenDemoSample(sampleId)}
+                />
               </div>
-            )}
 
-            {/* Primary Call-To-Action: Start Full-Context AI Translation */}
-            <div className="flex flex-col md:flex-row items-stretch md:items-center justify-between gap-4 bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-5 shadow-xs">
-              <div className="min-w-0 flex-1 text-xs sm:text-sm text-slate-600 dark:text-slate-400">
-                {uploadedFile ? (
-                  uiLang === 'ar' ? (
-                    <span className="flex flex-wrap items-center gap-1.5">
-                      <span>
-                        جاهز لتحليل وترجمة{' '}
-                        <strong className="text-slate-900 dark:text-white">
-                          {uploadedFile.parseResult.totalEntries.toLocaleString()}
-                        </strong>{' '}
-                        سطر ترجمة من الملف:
-                      </span>
-                      <bdi dir="ltr" className="font-bold text-slate-900 dark:text-white">
-                        {uploadedFile.fileName}
-                      </bdi>
-                    </span>
-                  ) : (
-                    <span>
-                      Ready to analyze and translate{' '}
-                      <strong className="text-slate-900 dark:text-white">
-                        {uploadedFile.parseResult.totalEntries.toLocaleString()}
-                      </strong>{' '}
-                      subtitle entries from{' '}
-                      <strong className="text-slate-900 dark:text-white">
-                        {uploadedFile.fileName}
-                      </strong>
-                      .
-                    </span>
-                  )
-                ) : (
-                  <span>{t.steps.step1Desc}</span>
+              {/* Inspector Sidebar: Languages, Preferences & Start Action */}
+              <div className="lg:col-span-5 space-y-4">
+                <LanguageSelectors
+                  sourceLanguage={sourceLanguage}
+                  onChangeSourceLanguage={setSourceLanguage}
+                  detectedLanguage={uploadedFile?.parseResult.detectedLanguage}
+                  targetLanguage={targetLanguage}
+                  onChangeTargetLanguage={setTargetLanguage}
+                  arabicDialect={arabicDialect}
+                  onChangeArabicDialect={setArabicDialect}
+                />
+
+                <TranslationPreferences
+                  preferences={preferences}
+                  onChangePreferences={setPreferences}
+                />
+
+                {startError && (
+                  <div className="p-3.5 rounded-md bg-rose-50 dark:bg-rose-950/40 border border-rose-200 dark:border-rose-800 text-xs sm:text-sm text-rose-700 dark:text-rose-300">
+                    {startError}
+                  </div>
                 )}
-              </div>
 
-              {uploadedFile && isKeyExplicitlyMissing ? (
-                <button
-                  type="button"
-                  onClick={() => setSettingsOpen(true)}
-                  className="shrink-0 whitespace-nowrap px-4 sm:px-6 py-3.5 rounded-xl text-xs sm:text-sm md:text-base font-bold bg-amber-600 hover:bg-amber-700 text-white shadow-md shadow-amber-600/20 flex items-center justify-center gap-2 sm:gap-2.5 transition-all"
-                >
-                  <KeyRound className="w-5 h-5 shrink-0" />
-                  <span>
-                    {uiLang === 'ar' ? 'اربط مفتاح AI لبدء الترجمة' : 'Connect AI Key to Translate'}
-                  </span>
-                </button>
-              ) : (
-                <button
-                  type="button"
-                  disabled={!uploadedFile || isProcessingJob}
-                  onClick={handleStartTranslation}
-                  className="shrink-0 whitespace-nowrap px-4 sm:px-6 py-3.5 rounded-xl text-xs sm:text-sm md:text-base font-bold bg-indigo-600 hover:bg-indigo-700 disabled:opacity-45 disabled:pointer-events-none text-white shadow-md shadow-indigo-600/20 flex items-center justify-center gap-2 sm:gap-2.5 transition-all"
-                >
-                  {isProcessingJob ? (
-                    <>
-                      <Loader2 className="w-5 h-5 shrink-0 animate-spin" />
-                      <span>{t.actions.translating}</span>
-                    </>
+                {/* Primary Call-To-Action: Start Full-Context AI Translation */}
+                <div className="bg-white dark:bg-zinc-900 rounded-lg border border-zinc-200/90 dark:border-zinc-800/90 p-4 space-y-3">
+                  <div className="min-w-0 text-xs text-zinc-600 dark:text-zinc-400">
+                    {uploadedFile ? (
+                      uiLang === 'ar' ? (
+                        <span className="flex flex-wrap items-center gap-1.5">
+                          <span>
+                            جاهز لتحليل وترجمة{' '}
+                            <strong className="font-mono tabular-nums text-zinc-900 dark:text-zinc-50">
+                              {uploadedFile.parseResult.totalEntries.toLocaleString()}
+                            </strong>{' '}
+                            سطر ترجمة من الملف:
+                          </span>
+                          <bdi dir="ltr" className="font-mono font-semibold text-zinc-900 dark:text-zinc-50 truncate">
+                            {uploadedFile.fileName}
+                          </bdi>
+                        </span>
+                      ) : (
+                        <span>
+                          Ready to analyze and translate{' '}
+                          <strong className="font-mono tabular-nums text-zinc-900 dark:text-zinc-50">
+                            {uploadedFile.parseResult.totalEntries.toLocaleString()}
+                          </strong>{' '}
+                          subtitle entries from{' '}
+                          <strong className="font-mono text-zinc-900 dark:text-zinc-50">
+                            {uploadedFile.fileName}
+                          </strong>
+                          .
+                        </span>
+                      )
+                    ) : (
+                      <span>{t.steps.step1Desc}</span>
+                    )}
+                  </div>
+
+                  {uploadedFile && isKeyExplicitlyMissing ? (
+                    <button
+                      type="button"
+                      onClick={() => setSettingsOpen(true)}
+                      className="w-full py-2.5 px-4 rounded-md text-sm font-semibold bg-amber-600 hover:bg-amber-700 text-white dark:bg-amber-500 dark:hover:bg-amber-400 dark:text-zinc-950 flex items-center justify-center gap-2 transition-colors"
+                    >
+                      <KeyRound className="w-4 h-4 shrink-0" strokeWidth={1.75} />
+                      <span>
+                        {uiLang === 'ar' ? 'اربط مفتاح AI لبدء الترجمة' : 'Connect AI Key to Translate'}
+                      </span>
+                    </button>
                   ) : (
-                    <>
-                      <Play className="w-5 h-5 shrink-0 fill-current" />
-                      <span>{t.actions.startTranslation}</span>
-                    </>
+                    <button
+                      type="button"
+                      disabled={!uploadedFile || isProcessingJob}
+                      onClick={handleStartTranslation}
+                      className="w-full py-2.5 px-4 rounded-md text-sm font-semibold bg-sky-600 hover:bg-sky-700 disabled:opacity-45 disabled:pointer-events-none text-white dark:bg-sky-500 dark:hover:bg-sky-400 dark:text-zinc-950 flex items-center justify-center gap-2 transition-colors"
+                    >
+                      {isProcessingJob ? (
+                        <>
+                          <Loader2 className="w-4 h-4 shrink-0 animate-spin" />
+                          <span>{t.actions.translating}</span>
+                        </>
+                      ) : (
+                        <>
+                          <Play className="w-4 h-4 shrink-0 fill-current" />
+                          <span>{t.actions.startTranslation}</span>
+                        </>
+                      )}
+                    </button>
                   )}
-                </button>
-              )}
+                </div>
+              </div>
             </div>
 
             {/* Recent Translation History Section */}
@@ -1045,10 +996,10 @@ export default function HomePage() {
       </main>
 
       {/* Footer */}
-      <footer className="mt-auto border-t border-slate-200 dark:border-slate-800/80 bg-white/70 dark:bg-slate-900/60 backdrop-blur-md py-6">
+      <footer className="mt-auto border-t border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-950 py-5">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col items-center justify-center gap-3 text-center">
-          <div className="flex flex-wrap items-center justify-center gap-2 text-xs text-slate-500 dark:text-slate-400">
-            <span className="font-bold text-slate-800 dark:text-slate-200">Subtitle Studio</span>
+          <div className="flex flex-wrap items-center justify-center gap-2 text-xs text-zinc-500 dark:text-zinc-400">
+            <span className="font-semibold text-zinc-800 dark:text-zinc-200">Subtitle Studio</span>
             <span>•</span>
             <span>
               {uiLang === 'ar'
@@ -1057,14 +1008,14 @@ export default function HomePage() {
             </span>
           </div>
 
-          <div className="flex items-center justify-center gap-3">
+          <div className="flex items-center justify-center gap-2.5">
             <a
               href="https://github.com/evile92/subtitle-studio"
               target="_blank"
               rel="noopener noreferrer"
               title="GitHub Repository"
               aria-label="GitHub Repository"
-              className="w-8 h-8 rounded-full flex items-center justify-center bg-slate-100 hover:bg-slate-200 dark:bg-slate-800/80 dark:hover:bg-slate-700 text-slate-600 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white transition-all border border-slate-200/80 dark:border-slate-700/60 shadow-xs hover:scale-105"
+              className="w-8 h-8 rounded-md flex items-center justify-center bg-zinc-100 hover:bg-zinc-200 dark:bg-zinc-900 dark:hover:bg-zinc-800 text-zinc-600 hover:text-zinc-900 dark:text-zinc-400 dark:hover:text-zinc-100 transition-colors border border-zinc-200 dark:border-zinc-800"
             >
               <GithubIcon className="w-4 h-4" />
             </a>
@@ -1072,9 +1023,9 @@ export default function HomePage() {
               href="mailto:stellarspeakapp@gmail.com"
               title="stellarspeakapp@gmail.com"
               aria-label="stellarspeakapp@gmail.com"
-              className="w-8 h-8 rounded-full flex items-center justify-center bg-slate-100 hover:bg-slate-200 dark:bg-slate-800/80 dark:hover:bg-slate-700 text-slate-600 hover:text-indigo-600 dark:text-slate-400 dark:hover:text-indigo-400 transition-all border border-slate-200/80 dark:border-slate-700/60 shadow-xs hover:scale-105"
+              className="w-8 h-8 rounded-md flex items-center justify-center bg-zinc-100 hover:bg-zinc-200 dark:bg-zinc-900 dark:hover:bg-zinc-800 text-zinc-600 hover:text-sky-600 dark:text-zinc-400 dark:hover:text-sky-400 transition-colors border border-zinc-200 dark:border-zinc-800"
             >
-              <Mail className="w-4 h-4" />
+              <Mail className="w-4 h-4" strokeWidth={1.75} />
             </a>
           </div>
         </div>

@@ -10,7 +10,7 @@ import {
   Clock,
   Hash,
   Languages,
-  Sparkles,
+  Film,
   Users,
   Code2,
 } from 'lucide-react';
@@ -168,37 +168,37 @@ export function UploadZone({
   };
 
   return (
-    <div className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/90 dark:border-slate-800/90 p-5 sm:p-6 shadow-xs transition-all">
+    <div className="bg-white dark:bg-zinc-900 rounded-lg border border-zinc-200/90 dark:border-zinc-800/90 p-4 sm:p-5 transition-colors">
       <div className="flex items-start justify-between gap-4 mb-4">
         <div>
-          <h2 className="text-base sm:text-lg font-bold text-slate-900 dark:text-white flex items-center gap-2">
-            <span className="w-6 h-6 rounded-full bg-indigo-600 text-white text-xs font-bold inline-flex items-center justify-center">
-              1
+          <h2 className="text-sm sm:text-base font-bold text-zinc-900 dark:text-zinc-50 flex items-center gap-2">
+            <span className="font-mono text-[11px] font-semibold px-1.5 py-0.5 rounded bg-sky-500/10 text-sky-700 dark:text-sky-400 border border-sky-500/25 tabular-nums">
+              01
             </span>
             <span>{t.steps.step1Title}</span>
           </h2>
-          <p className="text-xs sm:text-sm text-slate-500 dark:text-slate-400 mt-0.5">
+          <p className="text-xs text-zinc-500 dark:text-zinc-400 mt-1">
             {t.steps.step1Desc}
           </p>
         </div>
 
         {uploadedFile && (
-          <div className="flex items-center gap-2">
+          <div className="flex items-center gap-1.5">
             <button
               type="button"
               onClick={() => fileInputRef.current?.click()}
-              className="px-3 py-1.5 rounded-lg text-xs font-medium bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 hover:bg-slate-200 dark:hover:bg-slate-700 transition-colors"
+              className="px-2.5 py-1.5 rounded-md text-xs font-medium bg-zinc-100 dark:bg-zinc-800 text-zinc-700 dark:text-zinc-200 hover:bg-zinc-200 dark:hover:bg-zinc-700 border border-zinc-200 dark:border-zinc-700 transition-colors"
             >
               {t.upload.replaceButton}
             </button>
             <button
               type="button"
               onClick={onClearFile}
-              className="p-1.5 rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-950/40 transition-colors"
+              className="p-1.5 rounded-md text-zinc-400 hover:text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-950/40 transition-colors"
               title={t.upload.clearButton}
               aria-label={t.upload.clearButton}
             >
-              <X className="w-4 h-4" />
+              <X className="w-4 h-4" strokeWidth={1.75} />
             </button>
           </div>
         )}
@@ -218,8 +218,8 @@ export function UploadZone({
 
       {/* Validation Error Banner */}
       {errorMessage && (
-        <div className="mb-4 p-4 rounded-xl bg-rose-50 dark:bg-rose-950/40 border border-rose-200 dark:border-rose-800/80 flex items-start gap-3">
-          <AlertTriangle className="w-5 h-5 text-rose-600 dark:text-rose-400 shrink-0 mt-0.5" />
+        <div className="mb-4 p-3.5 rounded-md bg-rose-50 dark:bg-rose-950/40 border border-rose-200 dark:border-rose-800/80 flex items-start gap-2.5">
+          <AlertTriangle className="w-4 h-4 text-rose-600 dark:text-rose-400 shrink-0 mt-0.5" strokeWidth={1.75} />
           <div className="flex-1 text-xs sm:text-sm">
             <p className="font-semibold text-rose-900 dark:text-rose-200">
               {t.upload.invalidTitle}
@@ -258,51 +258,51 @@ export function UploadZone({
                 fileInputRef.current?.click();
               }
             }}
-            className={`cursor-pointer rounded-2xl border-2 border-dashed p-6 sm:p-8 text-center transition-all ${
+            className={`cursor-pointer rounded-lg border border-dashed p-6 sm:p-8 text-center transition-colors ${
               isDragging
-                ? 'border-indigo-500 bg-indigo-50/60 dark:bg-indigo-950/30 scale-[0.995]'
-                : 'border-slate-300 dark:border-slate-700 hover:border-indigo-400 dark:hover:border-indigo-500 bg-slate-50/60 dark:bg-slate-950/40'
+                ? 'border-sky-500 bg-sky-50/60 dark:bg-sky-950/20'
+                : 'border-zinc-300 dark:border-zinc-700 hover:border-sky-500/80 dark:hover:border-sky-500/70 bg-zinc-50/70 dark:bg-zinc-950/50'
             }`}
           >
-            <div className="w-12 h-12 rounded-2xl bg-indigo-100 dark:bg-indigo-950/80 text-indigo-600 dark:text-indigo-400 flex items-center justify-center mx-auto mb-3 shadow-xs">
-              <UploadCloud className="w-6 h-6" />
+            <div className="w-10 h-10 rounded-md bg-zinc-100 dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 text-sky-600 dark:text-sky-400 flex items-center justify-center mx-auto mb-3">
+              <UploadCloud className="w-5 h-5" strokeWidth={1.75} />
             </div>
-            <p className="text-sm sm:text-base font-semibold text-slate-900 dark:text-white">
+            <p className="text-sm sm:text-base font-semibold text-zinc-900 dark:text-zinc-50">
               {isValidating ? t.upload.validating : t.upload.dropTitle}
             </p>
-            <p className="text-xs sm:text-sm text-slate-500 dark:text-slate-400 mt-1">
+            <p className="text-xs sm:text-sm text-zinc-500 dark:text-zinc-400 mt-1">
               {t.upload.dropSubtitle}
             </p>
             <div className="mt-4">
-              <span className="inline-flex items-center gap-2 px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-indigo-600 hover:bg-indigo-700 text-white shadow-xs transition-colors">
-                <FileText className="w-4 h-4" />
+              <span className="inline-flex items-center gap-2 px-3.5 py-2 rounded-md text-xs sm:text-sm font-semibold bg-sky-600 hover:bg-sky-700 text-white dark:bg-sky-500 dark:hover:bg-sky-400 dark:text-zinc-950 transition-colors">
+                <FileText className="w-4 h-4" strokeWidth={1.75} />
                 {t.upload.selectButton}
               </span>
             </div>
           </div>
 
           {/* Built-in Sample Scripts for Instant Testing */}
-          <div className="mt-4 pt-4 border-t border-slate-200/70 dark:border-slate-800/70">
-            <p className="text-xs font-medium text-slate-500 dark:text-slate-400 mb-2.5 flex items-center gap-1.5">
-              <Sparkles className="w-3.5 h-3.5 text-indigo-500" />
+          <div className="mt-4 pt-4 border-t border-zinc-200/80 dark:border-zinc-800/80">
+            <p className="text-xs font-medium text-zinc-500 dark:text-zinc-400 mb-2.5 flex items-center gap-1.5">
+              <Film className="w-3.5 h-3.5 text-sky-600 dark:text-sky-400" strokeWidth={1.75} />
               <span>{t.upload.samplePrompt}</span>
             </p>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
               {SAMPLE_SUBTITLE_FILES.map((sample) => (
                 <div
                   key={sample.id}
-                  className="text-start p-3 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/60 dark:bg-slate-950/50 flex flex-col justify-between gap-3 transition-all hover:border-indigo-300 dark:hover:border-indigo-700"
+                  className="text-start p-3 rounded-md border border-zinc-200 dark:border-zinc-800 bg-zinc-50/60 dark:bg-zinc-950/50 flex flex-col justify-between gap-3 transition-colors hover:border-sky-500/60 dark:hover:border-sky-500/50"
                 >
                   <div>
                     <div className="flex items-center justify-between gap-2">
-                      <span className="text-xs font-semibold text-slate-900 dark:text-slate-100">
+                      <span className="text-xs font-semibold text-zinc-900 dark:text-zinc-100">
                         {uiLang === 'ar' ? sample.titleAr : sample.titleEn}
                       </span>
-                      <span className="text-[11px] font-mono px-2 py-0.5 rounded-md bg-slate-200/70 dark:bg-slate-800 text-slate-600 dark:text-slate-300 shrink-0">
+                      <span className="text-[11px] font-mono px-1.5 py-0.5 rounded bg-zinc-200/70 dark:bg-zinc-800 text-zinc-600 dark:text-zinc-300 shrink-0">
                         .SRT
                       </span>
                     </div>
-                    <p className="text-[11px] text-slate-500 dark:text-slate-400 mt-1 line-clamp-2">
+                    <p className="text-[11px] text-zinc-500 dark:text-zinc-400 mt-1 line-clamp-2">
                       {uiLang === 'ar' ? sample.descriptionAr : sample.descriptionEn}
                     </p>
                   </div>
@@ -312,7 +312,7 @@ export function UploadZone({
                       <button
                         type="button"
                         onClick={() => onOpenDemoSample(sample.id)}
-                        className="px-2.5 py-1.5 rounded-lg text-[11px] font-semibold bg-indigo-600 hover:bg-indigo-700 text-white transition-colors"
+                        className="px-2.5 py-1.5 rounded-md text-[11px] font-semibold bg-sky-600 hover:bg-sky-700 text-white dark:bg-sky-500 dark:hover:bg-sky-400 dark:text-zinc-950 transition-colors"
                       >
                         {uiLang === 'ar' ? 'عرض النتيجة الجاهزة' : 'View Live Demo'}
                       </button>
@@ -320,7 +320,7 @@ export function UploadZone({
                     <button
                       type="button"
                       onClick={() => handleSampleSelect(sample)}
-                      className="px-2.5 py-1.5 rounded-lg text-[11px] font-medium bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-slate-700 hover:border-indigo-400 transition-colors"
+                      className="px-2.5 py-1.5 rounded-md text-[11px] font-medium bg-white dark:bg-zinc-900 text-zinc-700 dark:text-zinc-200 border border-zinc-200 dark:border-zinc-700 hover:border-sky-500/70 transition-colors"
                     >
                       {uiLang === 'ar' ? 'تحميل الملف الخام' : 'Load .SRT File'}
                     </button>
@@ -331,87 +331,134 @@ export function UploadZone({
           </div>
         </div>
       ) : (
-        /* Uploaded File Metadata Summary Card */
-        <div className="rounded-xl bg-slate-50 dark:bg-slate-950/70 border border-slate-200 dark:border-slate-800 p-4">
-          <div className="flex flex-wrap items-center justify-between gap-3 pb-3 mb-3 border-b border-slate-200/80 dark:border-slate-800">
-            <div className="flex items-center gap-3 min-w-0">
-              <div className="w-10 h-10 rounded-xl bg-emerald-100 dark:bg-emerald-950/70 text-emerald-600 dark:text-emerald-400 flex items-center justify-center shrink-0">
-                <FileText className="w-5 h-5" />
-              </div>
-              <div className="min-w-0">
-                <div className="flex items-center gap-2">
-                  <span className="inline-flex items-center gap-1 text-xs font-semibold text-emerald-700 dark:text-emerald-400">
-                    <CheckCircle2 className="w-3.5 h-3.5" />
-                    {t.upload.validBadge}
-                  </span>
+        /* Uploaded File Metadata Summary & Instant Cue Preview */
+        <div className="space-y-3">
+          <div className="rounded-lg bg-zinc-50 dark:bg-zinc-950/70 border border-zinc-200 dark:border-zinc-800 p-4">
+            <div className="flex flex-wrap items-center justify-between gap-3 pb-3 mb-3 border-b border-zinc-200/80 dark:border-zinc-800">
+              <div className="flex items-center gap-2.5 min-w-0">
+                <div className="w-9 h-9 rounded-md bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20 flex items-center justify-center shrink-0">
+                  <FileText className="w-4 h-4" strokeWidth={1.75} />
                 </div>
-                <p className="font-semibold text-sm sm:text-base text-slate-900 dark:text-white truncate mt-0.5">
-                  <bdi dir="ltr">{uploadedFile.fileName}</bdi>
+                <div className="min-w-0">
+                  <div className="flex items-center gap-2">
+                    <span className="inline-flex items-center gap-1 text-xs font-semibold text-emerald-700 dark:text-emerald-400">
+                      <CheckCircle2 className="w-3.5 h-3.5" strokeWidth={1.75} />
+                      {t.upload.validBadge}
+                    </span>
+                  </div>
+                  <p className="font-mono font-semibold text-xs sm:text-sm text-zinc-900 dark:text-zinc-50 truncate mt-0.5">
+                    <bdi dir="ltr">{uploadedFile.fileName}</bdi>
+                  </p>
+                </div>
+              </div>
+
+              <bdi
+                dir="ltr"
+                className="text-xs font-mono tabular-nums px-2 py-1 rounded-md bg-zinc-200/70 dark:bg-zinc-800 text-zinc-700 dark:text-zinc-300"
+              >
+                {formatFileSize(uploadedFile.fileSize)}
+              </bdi>
+            </div>
+
+            {/* Detailed Parsed Subtitle Stats */}
+            <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+              <div className="p-2.5 rounded-md bg-white dark:bg-zinc-900 border border-zinc-200/80 dark:border-zinc-800">
+                <div className="flex items-center gap-1.5 text-[11px] text-zinc-500 dark:text-zinc-400">
+                  <Hash className="w-3.5 h-3.5 text-sky-600 dark:text-sky-400" strokeWidth={1.75} />
+                  <span>{t.upload.fileStats.entriesCount}</span>
+                </div>
+                <p className="font-mono tabular-nums text-sm sm:text-base font-bold text-zinc-900 dark:text-zinc-50 mt-1">
+                  {uploadedFile.parseResult.totalEntries.toLocaleString()}
+                </p>
+              </div>
+
+              <div className="p-2.5 rounded-md bg-white dark:bg-zinc-900 border border-zinc-200/80 dark:border-zinc-800">
+                <div className="flex items-center gap-1.5 text-[11px] text-zinc-500 dark:text-zinc-400">
+                  <Clock className="w-3.5 h-3.5 text-sky-600 dark:text-sky-400" strokeWidth={1.75} />
+                  <span>{t.upload.fileStats.duration}</span>
+                </div>
+                <p className="font-mono tabular-nums text-sm sm:text-base font-bold text-zinc-900 dark:text-zinc-50 mt-1">
+                  <bdi dir="ltr">{formatDuration(uploadedFile.parseResult.totalDurationSeconds)}</bdi>
+                </p>
+              </div>
+
+              <div className="p-2.5 rounded-md bg-white dark:bg-zinc-900 border border-zinc-200/80 dark:border-zinc-800">
+                <div className="flex items-center gap-1.5 text-[11px] text-zinc-500 dark:text-zinc-400">
+                  <Languages className="w-3.5 h-3.5 text-sky-600 dark:text-sky-400" strokeWidth={1.75} />
+                  <span>{t.upload.fileStats.detectedLang}</span>
+                </div>
+                <p className="text-xs sm:text-sm font-bold text-zinc-900 dark:text-zinc-50 mt-1 truncate">
+                  {getLanguageName(uploadedFile.parseResult.detectedLanguage, uiLang)}
+                </p>
+              </div>
+
+              <div className="p-2.5 rounded-md bg-white dark:bg-zinc-900 border border-zinc-200/80 dark:border-zinc-800">
+                <div className="flex items-center gap-1.5 text-[11px] text-zinc-500 dark:text-zinc-400">
+                  {uploadedFile.parseResult.speakerCount > 0 ? (
+                    <>
+                      <Users className="w-3.5 h-3.5 text-sky-600 dark:text-sky-400" strokeWidth={1.75} />
+                      <span>{t.upload.fileStats.speakersDetected}</span>
+                    </>
+                  ) : (
+                    <>
+                      <Code2 className="w-3.5 h-3.5 text-sky-600 dark:text-sky-400" strokeWidth={1.75} />
+                      <span>{t.upload.fileStats.formattedLines}</span>
+                    </>
+                  )}
+                </div>
+                <p className="font-mono tabular-nums text-sm sm:text-base font-bold text-zinc-900 dark:text-zinc-50 mt-1">
+                  {uploadedFile.parseResult.speakerCount > 0
+                    ? uploadedFile.parseResult.speakerCount
+                    : uploadedFile.parseResult.formattedEntryCount}
                 </p>
               </div>
             </div>
-
-            <bdi
-              dir="ltr"
-              className="text-xs font-mono px-2.5 py-1 rounded-lg bg-slate-200/70 dark:bg-slate-800 text-slate-700 dark:text-slate-300"
-            >
-              {formatFileSize(uploadedFile.fileSize)}
-            </bdi>
           </div>
 
-          {/* Detailed Parsed Subtitle Stats */}
-          <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
-            <div className="p-2.5 rounded-lg bg-white dark:bg-slate-900 border border-slate-200/60 dark:border-slate-800/80">
-              <div className="flex items-center gap-1.5 text-xs text-slate-500 dark:text-slate-400">
-                <Hash className="w-3.5 h-3.5 text-indigo-500" />
-                <span>{t.upload.fileStats.entriesCount}</span>
+          {/* Instant SRT Cue Preview (First 5 Cues) */}
+          {uploadedFile.parseResult.entries.length > 0 && (
+            <div className="rounded-lg border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-950/60 overflow-hidden">
+              <div className="px-3.5 py-2 bg-zinc-50 dark:bg-zinc-900/90 border-b border-zinc-200 dark:border-zinc-800 flex items-center justify-between gap-2">
+                <span className="text-[11px] font-semibold uppercase tracking-wider text-zinc-500 dark:text-zinc-400">
+                  {uiLang === 'ar' ? 'معاينة أول 5 أسطر من الملف' : 'SRT Cue Sheet Preview (First 5 Cues)'}
+                </span>
+                <span className="text-[11px] font-mono tabular-nums text-zinc-500 dark:text-zinc-400">
+                  <bdi dir="ltr">
+                    1–{Math.min(5, uploadedFile.parseResult.entries.length)} / {uploadedFile.parseResult.totalEntries}
+                  </bdi>
+                </span>
               </div>
-              <p className="text-base font-bold text-slate-900 dark:text-white mt-1">
-                {uploadedFile.parseResult.totalEntries.toLocaleString()}
-              </p>
-            </div>
-
-            <div className="p-2.5 rounded-lg bg-white dark:bg-slate-900 border border-slate-200/60 dark:border-slate-800/80">
-              <div className="flex items-center gap-1.5 text-xs text-slate-500 dark:text-slate-400">
-                <Clock className="w-3.5 h-3.5 text-indigo-500" />
-                <span>{t.upload.fileStats.duration}</span>
+              <div className="divide-y divide-zinc-200/80 dark:divide-zinc-800/80">
+                {uploadedFile.parseResult.entries.slice(0, 5).map((entry) => (
+                  <div
+                    key={entry.sequence}
+                    className="px-3.5 py-2.5 flex flex-col sm:flex-row sm:items-baseline gap-1.5 sm:gap-3 text-xs"
+                  >
+                    <div className="flex items-center gap-2 shrink-0">
+                      <bdi
+                        dir="ltr"
+                        className="font-mono tabular-nums text-[11px] font-semibold text-sky-600 dark:text-sky-400 w-8"
+                      >
+                        #{entry.sequence}
+                      </bdi>
+                      <bdi
+                        dir="ltr"
+                        className="font-mono tabular-nums text-[11px] text-zinc-500 dark:text-zinc-400 whitespace-nowrap"
+                      >
+                        {entry.startTime} → {entry.endTime}
+                      </bdi>
+                    </div>
+                    <bdi
+                      dir="auto"
+                      className="text-xs text-zinc-800 dark:text-zinc-200 truncate flex-1 min-w-0"
+                    >
+                      {entry.originalText.replace(/\r?\n/g, ' ')}
+                    </bdi>
+                  </div>
+                ))}
               </div>
-              <p className="text-base font-bold text-slate-900 dark:text-white mt-1">
-                {formatDuration(uploadedFile.parseResult.totalDurationSeconds)}
-              </p>
             </div>
-
-            <div className="p-2.5 rounded-lg bg-white dark:bg-slate-900 border border-slate-200/60 dark:border-slate-800/80">
-              <div className="flex items-center gap-1.5 text-xs text-slate-500 dark:text-slate-400">
-                <Languages className="w-3.5 h-3.5 text-indigo-500" />
-                <span>{t.upload.fileStats.detectedLang}</span>
-              </div>
-              <p className="text-sm font-bold text-slate-900 dark:text-white mt-1 truncate">
-                {getLanguageName(uploadedFile.parseResult.detectedLanguage, uiLang)}
-              </p>
-            </div>
-
-            <div className="p-2.5 rounded-lg bg-white dark:bg-slate-900 border border-slate-200/60 dark:border-slate-800/80">
-              <div className="flex items-center gap-1.5 text-xs text-slate-500 dark:text-slate-400">
-                {uploadedFile.parseResult.speakerCount > 0 ? (
-                  <>
-                    <Users className="w-3.5 h-3.5 text-indigo-500" />
-                    <span>{t.upload.fileStats.speakersDetected}</span>
-                  </>
-                ) : (
-                  <>
-                    <Code2 className="w-3.5 h-3.5 text-indigo-500" />
-                    <span>{t.upload.fileStats.formattedLines}</span>
-                  </>
-                )}
-              </div>
-              <p className="text-base font-bold text-slate-900 dark:text-white mt-1">
-                {uploadedFile.parseResult.speakerCount > 0
-                  ? uploadedFile.parseResult.speakerCount
-                  : uploadedFile.parseResult.formattedEntryCount}
-              </p>
-            </div>
-          </div>
+          )}
         </div>
       )}
     </div>

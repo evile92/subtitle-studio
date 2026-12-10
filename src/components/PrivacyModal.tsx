@@ -15,13 +15,13 @@ export function PrivacyModal({ isOpen, onClose }: PrivacyModalProps) {
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-xs">
-      <div className="w-full max-w-lg bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-2xl overflow-hidden">
-        <div className="px-6 py-4 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between">
+      <div className="w-full max-w-lg bg-white dark:bg-zinc-900 rounded-lg border border-zinc-200 dark:border-zinc-800 shadow-2xl overflow-hidden">
+        <div className="px-5 py-4 border-b border-zinc-200 dark:border-zinc-800 flex items-center justify-between">
           <div className="flex items-center gap-2.5">
-            <div className="w-9 h-9 rounded-xl bg-emerald-100 dark:bg-emerald-950 text-emerald-600 dark:text-emerald-400 flex items-center justify-center">
-              <ShieldCheck className="w-5 h-5" />
+            <div className="w-8 h-8 rounded-md bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20 flex items-center justify-center">
+              <ShieldCheck className="w-4 h-4" strokeWidth={1.75} />
             </div>
-            <h3 className="text-base font-bold text-slate-900 dark:text-white">
+            <h3 className="text-sm sm:text-base font-bold text-zinc-900 dark:text-zinc-50">
               {uiLang === 'ar'
                 ? 'إشعار الخصوصية وأمن البيانات'
                 : 'Privacy, Security & Data Processing Notice'}
@@ -30,17 +30,17 @@ export function PrivacyModal({ isOpen, onClose }: PrivacyModalProps) {
           <button
             type="button"
             onClick={onClose}
-            className="p-1.5 rounded-lg text-slate-400 hover:text-slate-700 dark:hover:text-slate-200"
+            className="p-1.5 rounded-md text-zinc-400 hover:text-zinc-700 dark:hover:text-zinc-200"
           >
             <X className="w-5 h-5" />
           </button>
         </div>
 
-        <div className="p-6 space-y-4 text-xs sm:text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
+        <div className="p-5 space-y-4 text-xs sm:text-sm text-zinc-600 dark:text-zinc-300 leading-relaxed">
           <div className="flex items-start gap-3">
-            <Server className="w-5 h-5 text-indigo-500 shrink-0 mt-0.5" />
+            <Server className="w-4 h-4 text-sky-600 dark:text-sky-400 shrink-0 mt-0.5" strokeWidth={1.75} />
             <div>
-              <p className="font-bold text-slate-900 dark:text-white">
+              <p className="font-bold text-zinc-900 dark:text-zinc-50">
                 {uiLang === 'ar'
                   ? 'كيف تتم معالجة ملفات الترجمة؟'
                   : 'How Subtitle Content is Processed'}
@@ -54,9 +54,9 @@ export function PrivacyModal({ isOpen, onClose }: PrivacyModalProps) {
           </div>
 
           <div className="flex items-start gap-3">
-            <Lock className="w-5 h-5 text-emerald-500 shrink-0 mt-0.5" />
+            <Lock className="w-4 h-4 text-emerald-600 dark:text-emerald-400 shrink-0 mt-0.5" strokeWidth={1.75} />
             <div>
-              <p className="font-bold text-slate-900 dark:text-white">
+              <p className="font-bold text-zinc-900 dark:text-zinc-50">
                 {uiLang === 'ar'
                   ? 'حماية مفاتيح API ونظام الاستخدام الشخصي (BYOK)'
                   : 'Private BYOK (Bring Your Own Key) Protection'}
@@ -70,9 +70,9 @@ export function PrivacyModal({ isOpen, onClose }: PrivacyModalProps) {
           </div>
 
           <div className="flex items-start gap-3">
-            <Trash2 className="w-5 h-5 text-amber-500 shrink-0 mt-0.5" />
+            <Trash2 className="w-4 h-4 text-amber-600 dark:text-amber-400 shrink-0 mt-0.5" strokeWidth={1.75} />
             <div>
-              <p className="font-bold text-slate-900 dark:text-white">
+              <p className="font-bold text-zinc-900 dark:text-zinc-50">
                 {uiLang === 'ar'
                   ? 'سياسة الاحتفاظ المؤقت والحذف التلقائي'
                   : 'Temporary Job Storage & Automatic Retention Cleanup'}
@@ -86,11 +86,11 @@ export function PrivacyModal({ isOpen, onClose }: PrivacyModalProps) {
           </div>
         </div>
 
-        <div className="px-6 py-3.5 border-t border-slate-200 dark:border-slate-800 flex justify-end">
+        <div className="px-5 py-3.5 border-t border-zinc-200 dark:border-zinc-800 flex justify-end">
           <button
             type="button"
             onClick={onClose}
-            className="px-4 py-2 rounded-xl text-xs font-semibold bg-indigo-600 hover:bg-indigo-700 text-white"
+            className="px-4 py-2 rounded-md text-xs font-semibold bg-sky-600 hover:bg-sky-700 text-white dark:bg-sky-500 dark:hover:bg-sky-400 dark:text-zinc-950 transition-colors"
           >
             {uiLang === 'ar' ? 'فهمت ذلك' : 'Understood'}
           </button>

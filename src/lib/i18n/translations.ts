@@ -18,7 +18,7 @@ export const UI_TRANSLATIONS = {
       badge: 'Full-Script Contextual Intelligence • Arabic Localization Engine',
       title: 'Translate Movie & TV Subtitles with Deep Story Context',
       subtitle:
-        'Reads and understands the entire storyline, character relationships, gender grammar, and idioms before translating a single line — preserving 100% of SRT timestamps and formatting.',
+        'Reads and understands the entire storyline, character relationships, gender grammar, and idioms before translating a single line, while preserving 100% of SRT timestamps and formatting.',
     },
     steps: {
       step1Title: 'Step 1: Upload Subtitle File',
@@ -64,7 +64,7 @@ export const UI_TRANSLATIONS = {
     },
     preferences: {
       toggleButton: 'Advanced Translation Preferences',
-      defaultNote: 'Optimized defaults active — no tweaks needed to these settings.',
+      defaultNote: 'Optimized defaults active, no tweaks needed to these settings.',
       styleLabel: 'Dialogue Translation Style',
       styles: {
         natural: {
@@ -136,7 +136,7 @@ export const UI_TRANSLATIONS = {
         validating_formatting: '7. Validating SRT structure & formatting tags',
         preparing_download: '8. Preparing validated downloadable SRT file',
         completed: 'Completed & Verified',
-        failed: 'Interrupted — Ready to Resume',
+        failed: 'Interrupted: Ready to Resume',
         paused: 'Paused',
       },
     },
@@ -257,7 +257,7 @@ export const UI_TRANSLATIONS = {
       badge: 'تحليل سياقي شامل للعمل كاملاً • محرك تعريب سينمائي احترافي',
       title: 'ترجم ملفات ترجمة الأفلام والمسلسلات بفهم عميق للقصة والحوار',
       subtitle:
-        'يقرأ النظام ملف الترجمة بالكامل ويفهم حبكة القصة، العلاقات بين الشخصيات، التذكير والتأنيث، والتعابير الاصطلاحية والسخرية قبل ترجمة أي سطر — مع الحفاظ التام على التوقيت وبنية ملف SRT.',
+        'يقرأ النظام ملف الترجمة بالكامل ويفهم حبكة القصة، العلاقات بين الشخصيات، التذكير والتأنيث، والتعابير الاصطلاحية والسخرية قبل ترجمة أي سطر، مع الحفاظ التام على التوقيت وبنية ملف SRT.',
     },
     steps: {
       step1Title: 'الخطوة 1: رفع ملف الترجمة',
@@ -303,7 +303,7 @@ export const UI_TRANSLATIONS = {
     },
     preferences: {
       toggleButton: 'إعدادات وتفضيلات الترجمة المتقدمة',
-      defaultNote: 'الإعدادات الافتراضية للترجمة مفعّلة — لا حاجة لتعديل هذه الخيارات.',
+      defaultNote: 'الإعدادات الافتراضية للترجمة مفعّلة، لا حاجة لتعديل هذه الخيارات.',
       styleLabel: 'أسلوب صياغة الحوار',
       styles: {
         natural: {
@@ -375,7 +375,7 @@ export const UI_TRANSLATIONS = {
         validating_formatting: '7. التحقق من سلامة بنية SRT ووسوم التنسيق',
         preparing_download: '8. تجهيز ملف الترجمة النهائي للتحميل',
         completed: 'اكتملت الترجمة والتحقق بنجاح',
-        failed: 'توقفت العملية — جاهز للاستئناف الفوري',
+        failed: 'توقفت العملية: جاهز للاستئناف الفوري',
         paused: 'متوقف مؤقتاً',
       },
     },

@@ -5,7 +5,6 @@ import {
   Search,
   Download,
   RotateCcw,
-  Sparkles,
   Copy,
   Check,
   Save,
@@ -789,12 +788,12 @@ export function SubtitleWorkspace({
   };
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-5">
       {/* Top Workspace Action Bar */}
-      <div className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-5 shadow-xs flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+      <div className="bg-white dark:bg-zinc-900 rounded-lg border border-zinc-200 dark:border-zinc-800 p-4 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
         <div className="space-y-1">
           <div className="flex flex-wrap items-center gap-2">
-            <span className="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-indigo-50 dark:bg-indigo-950/80 text-indigo-700 dark:text-indigo-300 border border-indigo-200/70 dark:border-indigo-800">
+            <span className="px-2 py-0.5 rounded text-xs font-semibold bg-zinc-100 dark:bg-zinc-800 text-zinc-700 dark:text-zinc-200 border border-zinc-200 dark:border-zinc-700">
               {getLanguageName(job.detectedSourceLanguage || job.sourceLanguage, uiLang)}{' '}
               {uiLang === 'ar' ? '←' : '→'}{' '}
               {getLanguageName(job.targetLanguage, uiLang)}
@@ -804,13 +803,13 @@ export function SubtitleWorkspace({
             </span>
             {job.validationReport && (
               <span
-                className={`px-2.5 py-0.5 rounded-full text-xs font-semibold flex items-center gap-1 ${
+                className={`px-2 py-0.5 rounded font-mono tabular-nums text-xs font-semibold flex items-center gap-1 border ${
                   job.validationReport.isFullyValidated
-                    ? 'bg-emerald-50 dark:bg-emerald-950/80 text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800'
-                    : 'bg-amber-50 dark:bg-amber-950/80 text-amber-700 dark:text-amber-300 border border-amber-200 dark:border-amber-800'
+                    ? 'bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 border-emerald-500/25'
+                    : 'bg-amber-500/10 text-amber-700 dark:text-amber-300 border-amber-500/25'
                 }`}
               >
-                <ShieldCheck className="w-3.5 h-3.5" />
+                <ShieldCheck className="w-3.5 h-3.5" strokeWidth={1.75} />
                 <span>
                   {uiLang === 'ar' ? 'الجودة:' : 'QA:'} {job.validationReport.qualityScore}%
                 </span>
@@ -818,12 +817,12 @@ export function SubtitleWorkspace({
             )}
             <bdi
               dir="ltr"
-              className="font-bold text-sm sm:text-base text-slate-900 dark:text-white truncate max-w-md"
+              className="font-mono font-bold text-sm text-zinc-900 dark:text-zinc-50 truncate max-w-md"
             >
               {job.fileName}
             </bdi>
           </div>
-          <p className="text-xs text-slate-500 dark:text-slate-400">
+          <p className="text-xs text-zinc-500 dark:text-zinc-400 tabular-nums">
             {uiLang === 'ar'
               ? `تمت ترجمة ${job.translatedCount} من ${job.totalEntries} مقطعاً • ${job.glossary.length} مصطلحاً نشطاً في المسرد`
               : `${job.translatedCount} / ${job.totalEntries} entries translated • ${job.glossary.length} glossary terms active`}
@@ -831,20 +830,20 @@ export function SubtitleWorkspace({
         </div>
 
         {/* Save Changes & Export SRT Controls */}
-        <div className="flex flex-wrap items-center gap-2.5">
+        <div className="flex flex-wrap items-center gap-2">
           {Object.keys(draftEdits).length > 0 && (
             <button
               type="button"
               onClick={handleSaveAllDrafts}
               disabled={isSaving}
-              className="px-4 py-2.5 rounded-xl text-xs sm:text-sm font-semibold bg-emerald-600 hover:bg-emerald-700 text-white flex items-center gap-1.5 shadow-xs transition-colors"
+              className="px-3.5 py-2 rounded-md text-xs sm:text-sm font-semibold bg-emerald-600 hover:bg-emerald-700 text-white flex items-center gap-1.5 transition-colors"
             >
               {isSaving ? (
                 <Loader2 className="w-4 h-4 animate-spin" />
               ) : (
-                <Save className="w-4 h-4" />
+                <Save className="w-4 h-4" strokeWidth={1.75} />
               )}
-              <span>
+              <span className="tabular-nums">
                 {t.workspace.entryActions.saveChanges} ({Object.keys(draftEdits).length})
               </span>
             </button>
@@ -852,26 +851,26 @@ export function SubtitleWorkspace({
 
           {saveSuccess && (
             <span className="inline-flex items-center gap-1 text-xs font-semibold text-emerald-600 dark:text-emerald-400 px-2">
-              <Check className="w-4 h-4" />
+              <Check className="w-4 h-4" strokeWidth={1.75} />
               {t.workspace.entryActions.saved}
             </span>
           )}
 
           {/* Second-Pass AI Proofread & Linguistic Fix Dropdown Button */}
           <div className="relative">
-            <div className="inline-flex rounded-xl shadow-xs">
+            <div className="inline-flex rounded-md">
               <button
                 type="button"
                 disabled={isProofreading || !hasExportableTranslations}
                 onClick={() => handleRunProofread('smart')}
-                className="px-3.5 py-2.5 rounded-s-xl text-xs sm:text-sm font-semibold bg-emerald-600 hover:bg-emerald-700 disabled:opacity-45 disabled:cursor-not-allowed text-white flex items-center gap-1.5 transition-colors"
+                className="px-3 py-2 rounded-s-md text-xs sm:text-sm font-semibold bg-emerald-600 hover:bg-emerald-700 disabled:opacity-45 disabled:cursor-not-allowed text-white flex items-center gap-1.5 transition-colors"
               >
                 {isProofreading ? (
                   <Loader2 className="w-4 h-4 animate-spin" />
                 ) : (
-                  <Sparkles className="w-4 h-4" />
+                  <Wand2 className="w-4 h-4" strokeWidth={1.75} />
                 )}
-                <span>
+                <span className="tabular-nums">
                   {isProofreading
                     ? `${t.workspace.proofread.running}${
                         proofreadProgress
@@ -885,7 +884,7 @@ export function SubtitleWorkspace({
                 type="button"
                 disabled={isProofreading || !hasExportableTranslations}
                 onClick={() => setProofreadMenuOpen(!proofreadMenuOpen)}
-                className="px-2 py-2.5 rounded-e-xl bg-emerald-700 hover:bg-emerald-800 disabled:opacity-45 disabled:cursor-not-allowed text-white border-s border-emerald-500 transition-colors"
+                className="px-2 py-2 rounded-e-md bg-emerald-700 hover:bg-emerald-800 disabled:opacity-45 disabled:cursor-not-allowed text-white border-s border-emerald-500 transition-colors"
                 aria-label="Proofread options"
               >
                 <ChevronDown className="w-4 h-4" />
@@ -893,21 +892,21 @@ export function SubtitleWorkspace({
             </div>
 
             {proofreadMenuOpen && (
-              <div className="absolute end-0 mt-2 w-72 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 shadow-xl p-1.5 z-30 space-y-1">
+              <div className="absolute end-0 mt-1.5 w-72 rounded-md bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-700 shadow-lg p-1.5 z-30 space-y-1">
                 <button
                   type="button"
                   onClick={() => handleRunProofread('smart')}
-                  className="w-full text-start px-3 py-2 rounded-lg text-xs font-medium text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 flex items-center gap-2"
+                  className="w-full text-start px-3 py-2 rounded text-xs font-medium text-zinc-700 dark:text-zinc-200 hover:bg-zinc-100 dark:hover:bg-zinc-800 flex items-center gap-2"
                 >
-                  <Sparkles className="w-3.5 h-3.5 text-emerald-500 shrink-0" />
+                  <Wand2 className="w-3.5 h-3.5 text-emerald-500 shrink-0" strokeWidth={1.75} />
                   <span>{t.workspace.proofread.smartMode}</span>
                 </button>
                 <button
                   type="button"
                   onClick={() => handleRunProofread('all')}
-                  className="w-full text-start px-3 py-2 rounded-lg text-xs font-medium text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 flex items-center gap-2"
+                  className="w-full text-start px-3 py-2 rounded text-xs font-medium text-zinc-700 dark:text-zinc-200 hover:bg-zinc-100 dark:hover:bg-zinc-800 flex items-center gap-2"
                 >
-                  <Wand2 className="w-3.5 h-3.5 text-indigo-500 shrink-0" />
+                  <Wand2 className="w-3.5 h-3.5 text-sky-500 shrink-0" strokeWidth={1.75} />
                   <span>{t.workspace.proofread.fullMode}</span>
                 </button>
               </div>
@@ -916,7 +915,7 @@ export function SubtitleWorkspace({
 
           {/* Export Dropdown Button */}
           <div className="relative">
-            <div className="inline-flex rounded-xl shadow-xs">
+            <div className="inline-flex rounded-md">
               <button
                 type="button"
                 disabled={!hasExportableTranslations}
@@ -928,9 +927,9 @@ export function SubtitleWorkspace({
                     : t.actions.exportSrt
                 }
                 onClick={() => triggerDownload({ bom: job.targetLanguage === 'ar' })}
-                className="px-4 py-2.5 rounded-s-xl text-xs sm:text-sm font-semibold bg-indigo-600 hover:bg-indigo-700 disabled:opacity-45 disabled:cursor-not-allowed text-white flex items-center gap-2 transition-colors"
+                className="px-3.5 py-2 rounded-s-md text-xs sm:text-sm font-semibold bg-sky-600 hover:bg-sky-700 dark:bg-sky-500 dark:hover:bg-sky-400 dark:text-zinc-950 disabled:opacity-45 disabled:cursor-not-allowed text-white flex items-center gap-2 transition-colors"
               >
-                <Download className="w-4 h-4" />
+                <Download className="w-4 h-4" strokeWidth={1.75} />
                 <span>{t.actions.exportSrt}</span>
               </button>
               <button
@@ -940,7 +939,7 @@ export function SubtitleWorkspace({
                   if (!hasExportableTranslations) return;
                   setExportMenuOpen(!exportMenuOpen);
                 }}
-                className="px-2.5 py-2.5 rounded-e-xl bg-indigo-700 hover:bg-indigo-800 disabled:opacity-45 disabled:cursor-not-allowed text-white border-s border-indigo-500 transition-colors"
+                className="px-2 py-2 rounded-e-md bg-sky-700 hover:bg-sky-800 dark:bg-sky-600 dark:hover:bg-sky-500 dark:text-zinc-950 disabled:opacity-45 disabled:cursor-not-allowed text-white border-s border-sky-500/60 dark:border-sky-700/40 transition-colors"
                 aria-label="More export options"
               >
                 <ChevronDown className="w-4 h-4" />
@@ -948,29 +947,29 @@ export function SubtitleWorkspace({
             </div>
 
             {exportMenuOpen && hasExportableTranslations && (
-              <div className="absolute end-0 mt-2 w-64 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 shadow-xl p-1.5 z-30 space-y-1">
+              <div className="absolute end-0 mt-1.5 w-64 rounded-md bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-700 shadow-lg p-1.5 z-30 space-y-1">
                 <button
                   type="button"
                   onClick={() => triggerDownload({ bom: false })}
-                  className="w-full text-start px-3 py-2 rounded-lg text-xs font-medium text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 flex items-center gap-2"
+                  className="w-full text-start px-3 py-2 rounded text-xs font-medium text-zinc-700 dark:text-zinc-200 hover:bg-zinc-100 dark:hover:bg-zinc-800 flex items-center gap-2"
                 >
-                  <Download className="w-3.5 h-3.5 text-indigo-500" />
+                  <Download className="w-3.5 h-3.5 text-sky-500" strokeWidth={1.75} />
                   <span>{t.actions.exportSrt} (UTF-8)</span>
                 </button>
                 <button
                   type="button"
                   onClick={() => triggerDownload({ bom: true })}
-                  className="w-full text-start px-3 py-2 rounded-lg text-xs font-medium text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 flex items-center gap-2"
+                  className="w-full text-start px-3 py-2 rounded text-xs font-medium text-zinc-700 dark:text-zinc-200 hover:bg-zinc-100 dark:hover:bg-zinc-800 flex items-center gap-2"
                 >
-                  <Download className="w-3.5 h-3.5 text-emerald-500" />
+                  <Download className="w-3.5 h-3.5 text-emerald-500" strokeWidth={1.75} />
                   <span>{t.actions.exportBomSrt}</span>
                 </button>
                 <button
                   type="button"
                   onClick={() => triggerDownload({ bom: true, bilingual: true })}
-                  className="w-full text-start px-3 py-2 rounded-lg text-xs font-medium text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 flex items-center gap-2"
+                  className="w-full text-start px-3 py-2 rounded text-xs font-medium text-zinc-700 dark:text-zinc-200 hover:bg-zinc-100 dark:hover:bg-zinc-800 flex items-center gap-2"
                 >
-                  <Download className="w-3.5 h-3.5 text-purple-500" />
+                  <Download className="w-3.5 h-3.5 text-sky-600 dark:text-sky-400" strokeWidth={1.75} />
                   <span>{t.actions.exportBilingualSrt}</span>
                 </button>
               </div>
@@ -980,7 +979,7 @@ export function SubtitleWorkspace({
           <button
             type="button"
             onClick={onStartNewTranslation}
-            className="px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-medium bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 hover:bg-slate-200 dark:hover:bg-slate-700 transition-colors"
+            className="px-3 py-2 rounded-md text-xs sm:text-sm font-medium bg-zinc-100 dark:bg-zinc-800 text-zinc-700 dark:text-zinc-200 hover:bg-zinc-200 dark:hover:bg-zinc-700 border border-zinc-200 dark:border-zinc-700 transition-colors"
           >
             {t.actions.newTranslation}
           </button>
@@ -988,17 +987,17 @@ export function SubtitleWorkspace({
       </div>
 
       {job.isDemo && (
-        <div className="p-4 sm:p-5 rounded-2xl bg-indigo-50/80 dark:bg-indigo-950/35 border border-indigo-200 dark:border-indigo-800/70 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
-          <div className="space-y-1.5">
+        <div className="p-4 rounded-lg bg-sky-500/5 border border-sky-500/30 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+          <div className="space-y-1">
             <div className="flex flex-wrap items-center gap-2">
-              <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-indigo-600 text-white">
-                <Sparkles className="w-3 h-3" />
+              <span className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded text-[11px] font-bold bg-sky-600 text-white dark:bg-sky-500 dark:text-zinc-950">
+                <MonitorPlay className="w-3 h-3" strokeWidth={1.75} />
                 {uiLang === 'ar'
                   ? 'معاينة تجريبية جاهزة (بدون مفتاح)'
                   : 'Interactive Pre-Translated Demo'}
               </span>
             </div>
-            <p className="text-xs sm:text-sm text-indigo-950 dark:text-indigo-200">
+            <p className="text-xs sm:text-sm text-zinc-700 dark:text-zinc-300">
               {uiLang === 'ar'
                 ? 'جرّب المحرر، المعاينة السينمائية، تحليل القصة، وتصدير ملف SRT بحرية. اربط مفتاحك الخاص في أي وقت لترجمة ملفاتك.'
                 : 'Explore the editor, cinema preview, storyline map, and SRT export freely. Connect your own API key anytime to translate your own files.'}
@@ -1010,7 +1009,7 @@ export function SubtitleWorkspace({
               <button
                 type="button"
                 onClick={onOpenSettings}
-                className="px-3.5 py-2 rounded-xl text-xs font-semibold bg-indigo-600 hover:bg-indigo-700 text-white transition-colors"
+                className="px-3 py-1.5 rounded-md text-xs font-semibold bg-sky-600 hover:bg-sky-700 text-white dark:bg-sky-500 dark:hover:bg-sky-400 dark:text-zinc-950 transition-colors"
               >
                 {t.nav.aiMissing}
               </button>
@@ -1018,7 +1017,7 @@ export function SubtitleWorkspace({
             <button
               type="button"
               onClick={onStartNewTranslation}
-              className="px-3.5 py-2 rounded-xl text-xs font-semibold bg-white dark:bg-slate-900 text-indigo-700 dark:text-indigo-300 border border-indigo-200 dark:border-indigo-700 hover:bg-indigo-50 dark:hover:bg-indigo-900/40 transition-colors"
+              className="px-3 py-1.5 rounded-md text-xs font-semibold bg-white dark:bg-zinc-900 text-zinc-700 dark:text-zinc-200 border border-zinc-200 dark:border-zinc-700 hover:border-sky-500/70 transition-colors"
             >
               {uiLang === 'ar' ? 'ترجمة ملفك الخاص' : 'Translate Your File'}
             </button>
@@ -1027,10 +1026,10 @@ export function SubtitleWorkspace({
       )}
 
       {!hasExportableTranslations && (
-        <div className="p-4 rounded-2xl bg-amber-50 dark:bg-amber-950/40 border border-amber-200 dark:border-amber-800/80 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div className="p-4 rounded-lg bg-amber-50/70 dark:bg-amber-950/25 border border-amber-300/80 dark:border-amber-800/80 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div className="flex items-start gap-3">
-            <AlertTriangle className="w-5 h-5 text-amber-600 dark:text-amber-400 shrink-0 mt-0.5" />
-            <p className="text-xs sm:text-sm text-amber-900 dark:text-amber-200">
+            <AlertTriangle className="w-5 h-5 text-amber-600 dark:text-amber-400 shrink-0 mt-0.5" strokeWidth={1.75} />
+            <p className="text-xs sm:text-sm text-amber-950 dark:text-amber-200">
               {uiLang === 'ar'
                 ? `لم تُترجم أي أسطر بعد (0 / ${job.totalEntries}). تم تعطيل التحميل مؤقتاً حتى تكتمل دفعة واحدة على الأقل لتجنب تحميل ملف غير مترجم.`
                 : `No lines have been translated yet (0 / ${job.totalEntries}). Download is disabled until at least one batch finishes so you don't export an untranslated file.`}
@@ -1041,7 +1040,7 @@ export function SubtitleWorkspace({
               <button
                 type="button"
                 onClick={onOpenSettings}
-                className="px-3.5 py-2 rounded-xl text-xs font-semibold bg-white dark:bg-slate-900 text-amber-900 dark:text-amber-200 border border-amber-300 dark:border-amber-700 hover:bg-amber-100 dark:hover:bg-amber-900/40"
+                className="px-3 py-1.5 rounded-md text-xs font-semibold bg-white dark:bg-zinc-900 text-amber-900 dark:text-amber-200 border border-amber-300 dark:border-amber-700 hover:bg-amber-100 dark:hover:bg-amber-900/40"
               >
                 {t.nav.aiMissing}
               </button>
@@ -1050,7 +1049,7 @@ export function SubtitleWorkspace({
               <button
                 type="button"
                 onClick={onResumeJob}
-                className="px-3.5 py-2 rounded-xl text-xs font-semibold bg-amber-600 hover:bg-amber-700 text-white"
+                className="px-3 py-1.5 rounded-md text-xs font-semibold bg-amber-600 hover:bg-amber-700 text-white dark:bg-amber-500 dark:hover:bg-amber-400 dark:text-zinc-950"
               >
                 {t.actions.resumeTranslation}
               </button>
@@ -1060,67 +1059,69 @@ export function SubtitleWorkspace({
       )}
 
       {/* Workspace Navigation Tabs */}
-      <div className="flex flex-wrap items-center gap-2 border-b border-slate-200 dark:border-slate-800 pb-3">
-        <button
-          type="button"
-          onClick={() => setActiveTab('editor')}
-          className={`flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs sm:text-sm font-semibold transition-all ${
-            activeTab === 'editor'
-              ? 'bg-indigo-600 text-white shadow-xs'
-              : 'bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-slate-800 hover:border-indigo-400'
-          }`}
-        >
-          <FileEdit className="w-4 h-4" />
-          <span>{t.workspace.tabs.editor}</span>
-        </button>
+      <div className="border-b border-zinc-200 dark:border-zinc-800 pb-3">
+        <div className="inline-flex flex-wrap items-center gap-1 bg-zinc-100 dark:bg-zinc-900 p-1 rounded-lg border border-zinc-200 dark:border-zinc-800">
+          <button
+            type="button"
+            onClick={() => setActiveTab('editor')}
+            className={`flex items-center gap-2 px-3.5 py-1.5 rounded-md text-xs sm:text-sm font-semibold transition-colors ${
+              activeTab === 'editor'
+                ? 'bg-white dark:bg-zinc-800 text-zinc-900 dark:text-sky-400 shadow-2xs'
+                : 'text-zinc-600 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-200'
+            }`}
+          >
+            <FileEdit className="w-4 h-4" strokeWidth={1.75} />
+            <span>{t.workspace.tabs.editor}</span>
+          </button>
 
-        <button
-          type="button"
-          onClick={() => setActiveTab('preview')}
-          className={`flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs sm:text-sm font-semibold transition-all ${
-            activeTab === 'preview'
-              ? 'bg-indigo-600 text-white shadow-xs'
-              : 'bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-slate-800 hover:border-indigo-400'
-          }`}
-        >
-          <MonitorPlay className="w-4 h-4" />
-          <span>{t.workspace.tabs.preview}</span>
-        </button>
+          <button
+            type="button"
+            onClick={() => setActiveTab('preview')}
+            className={`flex items-center gap-2 px-3.5 py-1.5 rounded-md text-xs sm:text-sm font-semibold transition-colors ${
+              activeTab === 'preview'
+                ? 'bg-white dark:bg-zinc-800 text-zinc-900 dark:text-sky-400 shadow-2xs'
+                : 'text-zinc-600 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-200'
+            }`}
+          >
+            <MonitorPlay className="w-4 h-4" strokeWidth={1.75} />
+            <span>{t.workspace.tabs.preview}</span>
+          </button>
 
-        <button
-          type="button"
-          onClick={() => setActiveTab('context')}
-          className={`flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs sm:text-sm font-semibold transition-all ${
-            activeTab === 'context'
-              ? 'bg-indigo-600 text-white shadow-xs'
-              : 'bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-slate-800 hover:border-indigo-400'
-          }`}
-        >
-          <BookOpen className="w-4 h-4" />
-          <span>{t.workspace.tabs.context}</span>
-        </button>
+          <button
+            type="button"
+            onClick={() => setActiveTab('context')}
+            className={`flex items-center gap-2 px-3.5 py-1.5 rounded-md text-xs sm:text-sm font-semibold transition-colors ${
+              activeTab === 'context'
+                ? 'bg-white dark:bg-zinc-800 text-zinc-900 dark:text-sky-400 shadow-2xs'
+                : 'text-zinc-600 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-200'
+            }`}
+          >
+            <BookOpen className="w-4 h-4" strokeWidth={1.75} />
+            <span>{t.workspace.tabs.context}</span>
+          </button>
 
-        <button
-          type="button"
-          onClick={() => setActiveTab('validation')}
-          className={`flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs sm:text-sm font-semibold transition-all ${
-            activeTab === 'validation'
-              ? 'bg-indigo-600 text-white shadow-xs'
-              : 'bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-slate-800 hover:border-indigo-400'
-          }`}
-        >
-          <ShieldCheck className="w-4 h-4" />
-          <span>{t.workspace.tabs.validation}</span>
-          {warningEntriesCount > 0 && (
-            <span className="px-1.5 py-0.2 rounded-full text-[11px] bg-amber-500 text-white">
-              {warningEntriesCount}
-            </span>
-          )}
-        </button>
+          <button
+            type="button"
+            onClick={() => setActiveTab('validation')}
+            className={`flex items-center gap-2 px-3.5 py-1.5 rounded-md text-xs sm:text-sm font-semibold transition-colors ${
+              activeTab === 'validation'
+                ? 'bg-white dark:bg-zinc-800 text-zinc-900 dark:text-sky-400 shadow-2xs'
+                : 'text-zinc-600 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-200'
+            }`}
+          >
+            <ShieldCheck className="w-4 h-4" strokeWidth={1.75} />
+            <span>{t.workspace.tabs.validation}</span>
+            {warningEntriesCount > 0 && (
+              <span className="px-1.5 py-0.5 rounded font-mono tabular-nums text-[11px] bg-amber-600 text-white dark:bg-amber-500 dark:text-zinc-950">
+                {warningEntriesCount}
+              </span>
+            )}
+          </button>
+        </div>
       </div>
 
       {regenError && (
-        <div className="p-3.5 rounded-xl bg-rose-50 dark:bg-rose-950/40 border border-rose-200 dark:border-rose-800 text-xs text-rose-700 dark:text-rose-300 flex items-center justify-between">
+        <div className="p-3.5 rounded-md bg-rose-50 dark:bg-rose-950/40 border border-rose-200 dark:border-rose-800 text-xs text-rose-700 dark:text-rose-300 flex items-center justify-between">
           <span>{regenError}</span>
           <button
             type="button"
@@ -1134,21 +1135,21 @@ export function SubtitleWorkspace({
 
       {/* Second-Pass AI Proofreading Results Banner */}
       {proofreadSummary && (
-        <div className="rounded-2xl bg-emerald-50/70 dark:bg-emerald-950/30 border border-emerald-200 dark:border-emerald-800/80 p-4 space-y-3 shadow-xs">
+        <div className="rounded-lg bg-emerald-500/5 border border-emerald-500/25 p-4 space-y-3">
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div className="flex flex-wrap items-center gap-2.5">
-              <span className="w-8 h-8 rounded-xl bg-emerald-600 text-white flex items-center justify-center shrink-0">
-                <Sparkles className="w-4 h-4" />
+              <span className="w-8 h-8 rounded-md bg-emerald-600 text-white flex items-center justify-center shrink-0">
+                <Wand2 className="w-4 h-4" strokeWidth={1.75} />
               </span>
               <div>
                 <h3 className="text-xs sm:text-sm font-bold text-emerald-950 dark:text-emerald-200">
                   {t.workspace.proofread.reportTitle}
                 </h3>
-                <p className="text-xs text-emerald-800 dark:text-emerald-300 mt-0.5">
+                <p className="text-xs text-emerald-800 dark:text-emerald-300 mt-0.5 tabular-nums">
                   {t.workspace.proofread.reviewedLabel}:{' '}
-                  <strong>{proofreadSummary.reviewedCount}</strong> •{' '}
+                  <strong className="font-mono">{proofreadSummary.reviewedCount}</strong> •{' '}
                   {t.workspace.proofread.correctedLabel}:{' '}
-                  <strong>{proofreadSummary.correctedCount}</strong>
+                  <strong className="font-mono">{proofreadSummary.correctedCount}</strong>
                 </p>
               </div>
             </div>
@@ -1158,7 +1159,7 @@ export function SubtitleWorkspace({
                 <button
                   type="button"
                   onClick={() => setShowProofreadDetails(!showProofreadDetails)}
-                  className="px-3 py-1.5 rounded-lg text-xs font-semibold bg-white dark:bg-slate-900 text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800 hover:bg-emerald-100/50"
+                  className="px-3 py-1.5 rounded-md text-xs font-semibold bg-white dark:bg-zinc-900 text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800 hover:bg-emerald-100/50"
                 >
                   {showProofreadDetails
                     ? t.workspace.proofread.hideChanges
@@ -1168,7 +1169,7 @@ export function SubtitleWorkspace({
               <button
                 type="button"
                 onClick={() => setProofreadSummary(null)}
-                className="px-2.5 py-1.5 rounded-lg text-xs font-semibold text-emerald-700 dark:text-emerald-300 hover:bg-emerald-100/60 dark:hover:bg-emerald-900/40"
+                className="px-2.5 py-1.5 rounded-md text-xs font-semibold text-emerald-700 dark:text-emerald-300 hover:bg-emerald-100/60 dark:hover:bg-emerald-900/40"
               >
                 {uiLang === 'ar' ? 'إغلاق' : 'Dismiss'}
               </button>
@@ -1189,11 +1190,11 @@ export function SubtitleWorkspace({
                   return (
                     <div
                       key={chg.sequence}
-                      className="p-3 rounded-xl bg-white dark:bg-slate-900 border border-emerald-200/80 dark:border-slate-800 text-xs space-y-1.5"
+                      className="p-3 rounded-md bg-white dark:bg-zinc-900 border border-emerald-200/80 dark:border-zinc-800 text-xs space-y-1.5"
                     >
                       <div className="flex flex-wrap items-center justify-between gap-2">
                         <div className="flex items-center gap-2">
-                          <span className="px-2 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-100 dark:bg-emerald-950 text-emerald-800 dark:text-emerald-300">
+                          <span className="px-2 py-0.5 rounded text-[11px] font-semibold bg-emerald-500/10 text-emerald-800 dark:text-emerald-300">
                             {chg.reason}
                           </span>
                           {matchingEntry && (
@@ -1208,9 +1209,9 @@ export function SubtitleWorkspace({
                                   },
                                 ])
                               }
-                              className="inline-flex items-center gap-1 text-[11px] font-medium text-slate-500 hover:text-indigo-600"
+                              className="inline-flex items-center gap-1 text-[11px] font-medium text-zinc-500 hover:text-sky-600 dark:hover:text-sky-400"
                             >
-                              <RotateCcw className="w-3 h-3" />
+                              <RotateCcw className="w-3 h-3" strokeWidth={1.75} />
                               <span>{t.workspace.proofread.undoChange}</span>
                             </button>
                           )}
@@ -1219,7 +1220,7 @@ export function SubtitleWorkspace({
                         <button
                           type="button"
                           onClick={() => handleJumpToSequence(chg.sequence)}
-                          className="font-mono font-bold text-indigo-600 dark:text-indigo-400 hover:underline"
+                          className="font-mono tabular-nums font-bold text-sky-600 dark:text-sky-400 hover:underline"
                         >
                           <bdi dir="ltr">#{chg.sequence}</bdi>
                         </button>
@@ -1230,16 +1231,16 @@ export function SubtitleWorkspace({
                         className="grid grid-cols-1 md:grid-cols-2 gap-3 pt-1.5 items-stretch"
                       >
                         {/* LEFT COLUMN: ORIGINAL ENGLISH SUBTITLE */}
-                        <div className="p-2.5 rounded-xl bg-slate-50 dark:bg-slate-950/70 border border-slate-200/70 dark:border-slate-800 flex flex-col justify-between text-start">
+                        <div className="p-2.5 rounded-md bg-zinc-50 dark:bg-zinc-950/70 border border-zinc-200/70 dark:border-zinc-800 flex flex-col justify-between text-start">
                           <div>
-                            <span className="block text-[10px] font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider mb-1">
+                            <span className="block text-[10px] font-bold text-zinc-500 dark:text-zinc-400 uppercase tracking-wider mb-1">
                               {uiLang === 'ar'
                                 ? 'النص الأصلي (الإنجليزية)'
                                 : 'Original Subtitle (English)'}
                             </span>
                             <p
                               dir={isSourceRtl ? 'rtl' : 'ltr'}
-                              className="text-slate-800 dark:text-slate-200 leading-relaxed text-xs sm:text-sm select-text"
+                              className="text-zinc-800 dark:text-zinc-200 leading-relaxed text-xs sm:text-sm select-text"
                             >
                               {chg.originalText}
                             </p>
@@ -1251,7 +1252,7 @@ export function SubtitleWorkspace({
                           dir={isTargetRtl ? 'rtl' : 'ltr'}
                           className="space-y-2 flex flex-col justify-between text-start"
                         >
-                          <div className="p-2.5 rounded-xl bg-emerald-50/80 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-800/80">
+                          <div className="p-2.5 rounded-md bg-emerald-500/10 border border-emerald-500/25">
                             <span className="block text-[10px] font-bold text-emerald-700 dark:text-emerald-300 mb-1">
                               {uiLang === 'ar'
                                 ? 'الترجمة المصححة (العربية)'
@@ -1259,13 +1260,13 @@ export function SubtitleWorkspace({
                             </span>
                             <p
                               dir={isTargetRtl ? 'rtl' : 'ltr'}
-                              className="font-semibold text-slate-900 dark:text-white leading-relaxed text-xs sm:text-sm select-text"
+                              className="font-semibold text-zinc-900 dark:text-zinc-50 leading-relaxed text-xs sm:text-sm select-text"
                             >
                               {chg.revisedTranslation}
                             </p>
                           </div>
 
-                          <div className="p-2 rounded-lg bg-rose-50/50 dark:bg-rose-950/20 border border-rose-200/50 dark:border-rose-900/40 text-[11px]">
+                          <div className="p-2 rounded-md bg-rose-50/50 dark:bg-rose-950/20 border border-rose-200/50 dark:border-rose-900/40 text-[11px]">
                             <span className="block text-[10px] font-bold text-rose-600 dark:text-rose-400 mb-0.5">
                               {uiLang === 'ar'
                                 ? 'الترجمة قبل التدقيق:'
@@ -1273,7 +1274,7 @@ export function SubtitleWorkspace({
                             </span>
                             <p
                               dir={isTargetRtl ? 'rtl' : 'ltr'}
-                              className="text-slate-600 dark:text-slate-400 line-through opacity-80"
+                              className="text-zinc-600 dark:text-zinc-400 line-through opacity-80"
                             >
                               {chg.previousTranslation}
                             </p>
@@ -1291,7 +1292,7 @@ export function SubtitleWorkspace({
 
       {/* TAB 1: SYNCHRONIZED SIDE-BY-SIDE SUBTITLE EDITOR */}
       {activeTab === 'editor' && (
-        <div className="space-y-5">
+        <div className="space-y-4">
           {/* Docked Visual Subtitle Preview */}
           <SubtitlePreview
             entries={job.entries.map((e) => ({
@@ -1304,15 +1305,15 @@ export function SubtitleWorkspace({
           />
 
           {/* Search & Filter Bar */}
-          <div className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-4 shadow-xs flex flex-col md:flex-row md:items-center justify-between gap-3">
+          <div className="bg-white dark:bg-zinc-900 rounded-lg border border-zinc-200 dark:border-zinc-800 p-3.5 flex flex-col md:flex-row md:items-center justify-between gap-3">
             <div className="relative flex-1">
-              <Search className="w-4 h-4 text-slate-400 absolute top-3 start-3.5" />
+              <Search className="w-4 h-4 text-zinc-400 absolute top-2.5 start-3" />
               <input
                 type="text"
                 value={searchQuery}
                 onChange={(e) => handleSearchChange(e.target.value)}
                 placeholder={t.workspace.searchPlaceholder}
-                className="w-full ps-10 pe-4 py-2 rounded-xl text-xs sm:text-sm bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 text-slate-900 dark:text-white focus:outline-none focus:border-indigo-500"
+                className="w-full ps-9 pe-3 py-1.5 rounded-md text-xs sm:text-sm bg-zinc-50 dark:bg-zinc-950 border border-zinc-200 dark:border-zinc-800 text-zinc-900 dark:text-zinc-50 focus:outline-none focus:border-sky-500"
               />
             </div>
 
@@ -1320,10 +1321,10 @@ export function SubtitleWorkspace({
               <button
                 type="button"
                 onClick={() => handleFilterChange('all')}
-                className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition-colors ${
+                className={`px-2.5 py-1.5 rounded-md text-xs font-semibold tabular-nums transition-colors ${
                   filterMode === 'all'
-                    ? 'bg-indigo-600 text-white'
-                    : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300'
+                    ? 'bg-sky-600 text-white dark:bg-sky-500 dark:text-zinc-950'
+                    : 'bg-zinc-100 dark:bg-zinc-800 text-zinc-600 dark:text-zinc-300 hover:bg-zinc-200 dark:hover:bg-zinc-700'
                 }`}
               >
                 {t.workspace.filters.all} ({job.entries.length})
@@ -1332,10 +1333,10 @@ export function SubtitleWorkspace({
               <button
                 type="button"
                 onClick={() => handleFilterChange('warnings')}
-                className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition-colors ${
+                className={`px-2.5 py-1.5 rounded-md text-xs font-semibold tabular-nums transition-colors ${
                   filterMode === 'warnings'
-                    ? 'bg-amber-600 text-white'
-                    : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300'
+                    ? 'bg-amber-600 text-white dark:bg-amber-500 dark:text-zinc-950'
+                    : 'bg-zinc-100 dark:bg-zinc-800 text-zinc-600 dark:text-zinc-300 hover:bg-zinc-200 dark:hover:bg-zinc-700'
                 }`}
               >
                 {t.workspace.filters.warnings} ({warningEntriesCount})
@@ -1344,10 +1345,10 @@ export function SubtitleWorkspace({
               <button
                 type="button"
                 onClick={() => handleFilterChange('edited')}
-                className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition-colors ${
+                className={`px-2.5 py-1.5 rounded-md text-xs font-semibold tabular-nums transition-colors ${
                   filterMode === 'edited'
                     ? 'bg-emerald-600 text-white'
-                    : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300'
+                    : 'bg-zinc-100 dark:bg-zinc-800 text-zinc-600 dark:text-zinc-300 hover:bg-zinc-200 dark:hover:bg-zinc-700'
                 }`}
               >
                 {t.workspace.filters.edited} ({editedEntriesCount})
@@ -1356,10 +1357,10 @@ export function SubtitleWorkspace({
               <button
                 type="button"
                 onClick={() => handleFilterChange('untranslated')}
-                className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition-colors ${
+                className={`px-2.5 py-1.5 rounded-md text-xs font-semibold tabular-nums transition-colors ${
                   filterMode === 'untranslated'
                     ? 'bg-rose-600 text-white'
-                    : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300'
+                    : 'bg-zinc-100 dark:bg-zinc-800 text-zinc-600 dark:text-zinc-300 hover:bg-zinc-200 dark:hover:bg-zinc-700'
                 }`}
               >
                 {t.workspace.filters.untranslated} ({untranslatedEntriesCount})
@@ -1372,7 +1373,7 @@ export function SubtitleWorkspace({
           {/* Two-Panel Column Headers (Desktop: Left = Original English, Right = Translated Arabic) */}
           <div
             dir="ltr"
-            className="hidden lg:grid lg:grid-cols-2 gap-4 px-4 text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400"
+            className="hidden lg:grid lg:grid-cols-2 gap-4 px-4 text-xs font-bold uppercase tracking-wider text-zinc-500 dark:text-zinc-400"
           >
             <div className="text-left">{t.workspace.panels.originalHeader}</div>
             <div className={isTargetRtl || uiLang === 'ar' ? 'text-right' : 'text-left'}>
@@ -1381,10 +1382,10 @@ export function SubtitleWorkspace({
           </div>
 
           {/* Synchronized Side-by-Side Subtitle Rows */}
-          <div className="space-y-3">
+          <div className="space-y-2.5">
             {filteredEntries.length === 0 ? (
-              <div className="bg-white dark:bg-slate-900 rounded-2xl border border-dashed border-slate-300 dark:border-slate-700 p-8 text-center space-y-3">
-                <p className="text-sm font-medium text-slate-600 dark:text-slate-300">
+              <div className="bg-white dark:bg-zinc-900 rounded-lg border border-dashed border-zinc-300 dark:border-zinc-700 p-8 text-center space-y-3">
+                <p className="text-sm font-medium text-zinc-600 dark:text-zinc-300">
                   {uiLang === 'ar'
                     ? 'لا توجد أسطر مطابقة للبحث أو الفلتر الحالي.'
                     : 'No subtitle lines match your current search or filter.'}
@@ -1396,7 +1397,7 @@ export function SubtitleWorkspace({
                       handleFilterChange('all');
                       handleSearchChange('');
                     }}
-                    className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg text-xs font-semibold bg-indigo-600 hover:bg-indigo-500 text-white transition-colors"
+                    className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-md text-xs font-semibold bg-sky-600 hover:bg-sky-700 text-white dark:bg-sky-500 dark:hover:bg-sky-400 dark:text-zinc-950 transition-colors"
                   >
                     {uiLang === 'ar' ? 'إعادة ضبط الفلاتر' : 'Reset filters'}
                   </button>
@@ -1420,12 +1421,12 @@ export function SubtitleWorkspace({
                   key={entry.sequence}
                   id={`subtitle-row-${entry.sequence}`}
                   onClick={() => setSelectedSequence(entry.sequence)}
-                  className={`rounded-2xl border transition-all p-4 ${
+                  className={`rounded-lg border transition-colors p-3.5 sm:p-4 ${
                     isSelected
-                      ? 'bg-indigo-50/25 dark:bg-indigo-950/20 border-indigo-500 ring-2 ring-indigo-500/15'
+                      ? 'bg-sky-500/5 border-sky-500'
                       : hasWarning
-                        ? 'bg-amber-50/20 dark:bg-amber-950/15 border-amber-300 dark:border-amber-800/80'
-                        : 'bg-white dark:bg-slate-900 border-slate-200/90 dark:border-slate-800/90 hover:border-slate-300 dark:hover:border-slate-700'
+                        ? 'bg-amber-50/40 dark:bg-amber-950/15 border-amber-300 dark:border-amber-800/80'
+                        : 'bg-white dark:bg-zinc-900 border-zinc-200/90 dark:border-zinc-800/90 hover:border-zinc-300 dark:hover:border-zinc-700'
                   }`}
                 >
                   <div
@@ -1435,26 +1436,26 @@ export function SubtitleWorkspace({
                     {/* LEFT PANEL: ORIGINAL SUBTITLE (Always on Left) */}
                     <div
                       dir="ltr"
-                      className="space-y-2 lg:pr-4 lg:border-r border-slate-200/70 dark:border-slate-800/70"
+                      className="space-y-2 lg:pr-4 lg:border-r border-zinc-200/80 dark:border-zinc-800/80"
                     >
                       <div className="flex flex-wrap items-center justify-between gap-2">
                         <div className="flex items-center gap-2">
-                          <span className="px-2.5 py-0.5 rounded-lg text-xs font-mono font-bold bg-slate-100 dark:bg-slate-800 text-slate-800 dark:text-slate-200">
+                          <span className="px-2 py-0.5 rounded text-xs font-mono tabular-nums font-bold bg-zinc-100 dark:bg-zinc-800 text-zinc-800 dark:text-zinc-200 border border-zinc-200 dark:border-zinc-700">
                             #{entry.sequence}
                           </span>
-                          <span className="text-xs font-mono text-slate-500 dark:text-slate-400">
+                          <span className="text-xs font-mono tabular-nums text-zinc-500 dark:text-zinc-400">
                             {entry.startTime} → {entry.endTime}
                           </span>
                         </div>
 
                         <div className="flex items-center gap-1.5">
                           {entry.speakerLabel && (
-                            <span className="px-2 py-0.5 rounded text-[11px] font-semibold bg-indigo-50 dark:bg-indigo-950 text-indigo-700 dark:text-indigo-300">
+                            <span className="px-2 py-0.5 rounded text-[11px] font-semibold bg-sky-500/10 text-sky-700 dark:text-sky-300 border border-sky-500/20">
                               {entry.speakerLabel}
                             </span>
                           )}
                           {entry.formattingTags.length > 0 && (
-                            <span className="px-2 py-0.5 rounded text-[11px] font-mono bg-slate-100 dark:bg-slate-800 text-slate-500">
+                            <span className="px-2 py-0.5 rounded text-[11px] font-mono bg-zinc-100 dark:bg-zinc-800 text-zinc-500">
                               {entry.formattingTags.join(' ')}
                             </span>
                           )}
@@ -1463,7 +1464,7 @@ export function SubtitleWorkspace({
 
                       <div
                         dir={isSourceRtl ? 'rtl' : 'ltr'}
-                        className="p-3 rounded-xl bg-slate-50 dark:bg-slate-950/70 border border-slate-200/60 dark:border-slate-800/80 text-sm text-slate-800 dark:text-slate-200 whitespace-pre-wrap leading-relaxed select-text text-start"
+                        className="p-3 rounded-md bg-zinc-50 dark:bg-zinc-950/70 border border-zinc-200/70 dark:border-zinc-800/80 text-sm text-zinc-800 dark:text-zinc-200 whitespace-pre-wrap leading-relaxed select-text text-start"
                       >
                         {entry.originalText}
                       </div>
@@ -1488,13 +1489,13 @@ export function SubtitleWorkspace({
                               );
                             }}
                             disabled={isRegenerating}
-                            className="px-2.5 py-1 rounded-lg text-xs font-medium bg-indigo-50 dark:bg-indigo-950/70 text-indigo-700 dark:text-indigo-300 hover:bg-indigo-100 dark:hover:bg-indigo-900/60 flex items-center gap-1 transition-colors"
+                            className="px-2.5 py-1 rounded-md text-xs font-medium bg-sky-500/10 text-sky-700 dark:text-sky-300 border border-sky-500/25 hover:bg-sky-500/20 flex items-center gap-1 transition-colors"
                             title={t.workspace.entryActions.regenerate}
                           >
                             {isRegenerating ? (
                               <Loader2 className="w-3 h-3 animate-spin" />
                             ) : (
-                              <Wand2 className="w-3 h-3" />
+                              <Wand2 className="w-3 h-3" strokeWidth={1.75} />
                             )}
                             <span>
                               {isRegenerating
@@ -1510,10 +1511,10 @@ export function SubtitleWorkspace({
                                 e.stopPropagation();
                                 handleRestoreAiTranslation(entry);
                               }}
-                              className="p-1.5 rounded-lg text-slate-500 hover:text-indigo-600 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors"
+                              className="p-1.5 rounded-md text-zinc-500 hover:text-sky-600 dark:hover:text-sky-400 hover:bg-zinc-100 dark:hover:bg-zinc-800 transition-colors"
                               title={t.workspace.entryActions.restoreAi}
                             >
-                              <RotateCcw className="w-3.5 h-3.5" />
+                              <RotateCcw className="w-3.5 h-3.5" strokeWidth={1.75} />
                             </button>
                           )}
 
@@ -1523,38 +1524,38 @@ export function SubtitleWorkspace({
                               e.stopPropagation();
                               handleCopyTranslation(entry.sequence, currentText);
                             }}
-                            className="p-1.5 rounded-lg text-slate-500 hover:text-indigo-600 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors"
+                            className="p-1.5 rounded-md text-zinc-500 hover:text-sky-600 dark:hover:text-sky-400 hover:bg-zinc-100 dark:hover:bg-zinc-800 transition-colors"
                             title={t.workspace.entryActions.copy}
                           >
                             {copiedSequence === entry.sequence ? (
                               <Check className="w-3.5 h-3.5 text-emerald-500" />
                             ) : (
-                              <Copy className="w-3.5 h-3.5" />
+                              <Copy className="w-3.5 h-3.5" strokeWidth={1.75} />
                             )}
                           </button>
 
                           {isEdited && (
-                            <span className="px-2 py-0.5 rounded-full text-[10px] font-bold uppercase bg-emerald-100 dark:bg-emerald-950 text-emerald-700 dark:text-emerald-300">
+                            <span className="px-2 py-0.5 rounded text-[10px] font-bold uppercase bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 border border-emerald-500/20">
                               {t.workspace.entryActions.editedBadge}
                             </span>
                           )}
                           {entry.isOmitted && !currentText.trim() && (
-                            <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-slate-200 dark:bg-slate-800 text-slate-600 dark:text-slate-300">
+                            <span className="px-2 py-0.5 rounded text-[10px] font-bold bg-zinc-200 dark:bg-zinc-800 text-zinc-600 dark:text-zinc-300">
                               {uiLang === 'ar'
                                 ? 'مخفي عند التصدير (صوت تردد)'
                                 : 'Hidden on export (filler sound)'}
                             </span>
                           )}
                           {hasWarning && (
-                            <span className="px-2 py-0.5 rounded-full text-[10px] font-bold uppercase bg-amber-100 dark:bg-amber-950 text-amber-800 dark:text-amber-300 flex items-center gap-1">
-                              <AlertTriangle className="w-3 h-3" />
+                            <span className="px-2 py-0.5 rounded text-[10px] font-bold uppercase bg-amber-500/15 text-amber-800 dark:text-amber-300 flex items-center gap-1">
+                              <AlertTriangle className="w-3 h-3" strokeWidth={1.75} />
                               {entry.warnings?.[0] || t.workspace.entryActions.warningBadge}
                             </span>
                           )}
                         </div>
 
                         {/* Sequence & Timestamp isolated LTR on the Left */}
-                        <bdi dir="ltr" className="text-xs font-mono text-slate-400">
+                        <bdi dir="ltr" className="text-xs font-mono tabular-nums text-zinc-400">
                           #{entry.sequence} • {entry.startTime}
                         </bdi>
                       </div>
@@ -1567,22 +1568,22 @@ export function SubtitleWorkspace({
                         placeholder={
                           entry.isOmitted
                             ? uiLang === 'ar'
-                              ? 'صوت تردد زائد (مثل Uh/Mm) — مخفي تلقائياً مثل نتفلكس، اكتب هنا إذا أردت إظهاره'
-                              : 'Meaningless hesitation filler — hidden cleanly on export (type here to restore)'
+                              ? 'صوت تردد زائد (مثل Uh/Mm)، مخفي تلقائياً مثل نتفلكس، اكتب هنا إذا أردت إظهاره'
+                              : 'Meaningless hesitation filler, hidden cleanly on export (type here to restore)'
                             : undefined
                         }
                         onChange={(e) =>
                           handleTextChange(entry.sequence, e.target.value)
                         }
                         onBlur={() => handleSingleEntryBlurSave(entry)}
-                        className={`w-full p-3 rounded-xl text-sm bg-white dark:bg-slate-950 border border-slate-200 dark:border-slate-800 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 focus:outline-none text-slate-900 dark:text-white leading-relaxed resize-y ${
+                        className={`w-full p-3 rounded-md text-sm bg-white dark:bg-zinc-950 border border-zinc-200 dark:border-zinc-800 focus:border-sky-500 focus:ring-1 focus:ring-sky-500/30 focus:outline-none text-zinc-900 dark:text-zinc-50 leading-relaxed resize-y ${
                           isTargetRtl ? 'font-arabic text-right' : 'text-left'
                         }`}
                       />
 
                       {/* Contextual Regeneration Drawer for this Line */}
                       {regenPromptSeq === entry.sequence && (
-                        <div className="p-3 rounded-xl bg-indigo-50/60 dark:bg-indigo-950/40 border border-indigo-200 dark:border-indigo-800/80 space-y-2">
+                        <div className="p-2.5 rounded-md bg-zinc-50 dark:bg-zinc-950/70 border border-sky-500/30 space-y-2">
                           <div className="flex flex-col sm:flex-row gap-2">
                             <input
                               type="text"
@@ -1593,7 +1594,7 @@ export function SubtitleWorkspace({
                               placeholder={
                                 t.workspace.entryActions.customPromptPlaceholder
                               }
-                              className="flex-1 px-3 py-1.5 rounded-lg text-xs bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-white"
+                              className="flex-1 px-3 py-1.5 rounded-md text-xs bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-700 text-zinc-900 dark:text-zinc-50 focus:outline-none focus:border-sky-500"
                             />
                             <button
                               type="button"
@@ -1604,7 +1605,7 @@ export function SubtitleWorkspace({
                                   customLineInstruction
                                 )
                               }
-                              className="px-3 py-1.5 rounded-lg text-xs font-semibold bg-indigo-600 hover:bg-indigo-700 disabled:opacity-60 disabled:cursor-not-allowed text-white flex items-center justify-center gap-1.5 shrink-0"
+                              className="px-3 py-1.5 rounded-md text-xs font-semibold bg-sky-600 hover:bg-sky-700 dark:bg-sky-500 dark:hover:bg-sky-400 dark:text-zinc-950 disabled:opacity-60 disabled:cursor-not-allowed text-white flex items-center justify-center gap-1.5 shrink-0 transition-colors"
                             >
                               {isRegenerating ? (
                                 <>
@@ -1613,7 +1614,7 @@ export function SubtitleWorkspace({
                                 </>
                               ) : (
                                 <>
-                                  <Sparkles className="w-3.5 h-3.5" />
+                                  <Wand2 className="w-3.5 h-3.5" strokeWidth={1.75} />
                                   <span>{t.workspace.entryActions.regenerate}</span>
                                 </>
                               )}
@@ -1624,7 +1625,7 @@ export function SubtitleWorkspace({
 
                       {/* Inline Per-Line Regeneration Error */}
                       {regenErrorBySeq[entry.sequence] && (
-                        <div className="p-2.5 rounded-xl bg-rose-50 dark:bg-rose-950/40 border border-rose-200 dark:border-rose-800/80 text-xs text-rose-700 dark:text-rose-300 flex flex-wrap items-center justify-between gap-2">
+                        <div className="p-2.5 rounded-md bg-rose-50 dark:bg-rose-950/40 border border-rose-200 dark:border-rose-800/80 text-xs text-rose-700 dark:text-rose-300 flex flex-wrap items-center justify-between gap-2">
                           <div className="flex items-start gap-2 min-w-0 flex-1">
                             <AlertTriangle className="w-3.5 h-3.5 text-rose-600 dark:text-rose-400 shrink-0 mt-0.5" />
                             <span className="break-words">{regenErrorBySeq[entry.sequence]}</span>
@@ -1640,7 +1641,7 @@ export function SubtitleWorkspace({
                                     e.stopPropagation();
                                     onOpenSettings();
                                   }}
-                                  className="px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-white dark:bg-slate-900 text-rose-700 dark:text-rose-300 border border-rose-300 dark:border-rose-700 hover:bg-rose-100 dark:hover:bg-rose-900/50"
+                                  className="px-2.5 py-1 rounded text-[11px] font-semibold bg-white dark:bg-zinc-900 text-rose-700 dark:text-rose-300 border border-rose-300 dark:border-rose-700 hover:bg-rose-100 dark:hover:bg-rose-900/50"
                                 >
                                   {t.nav.aiMissing}
                                 </button>
@@ -1666,7 +1667,7 @@ export function SubtitleWorkspace({
                       {/* Alternative AI Phrasings if Regenerated */}
                       {alternatives.length > 0 && (
                         <div className="pt-1 space-y-1">
-                          <span className="text-[11px] font-semibold text-slate-500">
+                          <span className="text-[11px] font-semibold text-zinc-500">
                             {uiLang === 'ar'
                               ? 'بدائل سياقية مقترحة:'
                               : 'Suggested Contextual Alternatives:'}
@@ -1687,7 +1688,7 @@ export function SubtitleWorkspace({
                                   ]);
                                 }}
                                 dir={isTargetRtl ? 'rtl' : 'ltr'}
-                                className="px-2.5 py-1 rounded-lg text-xs bg-slate-100 dark:bg-slate-800 hover:bg-indigo-50 dark:hover:bg-indigo-950/60 text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-slate-700"
+                                className="px-2.5 py-1 rounded-md text-xs bg-zinc-100 dark:bg-zinc-800 hover:bg-sky-500/10 text-zinc-700 dark:text-zinc-200 border border-zinc-200 dark:border-zinc-700 transition-colors"
                               >
                                 {alt}
                               </button>
@@ -1705,8 +1706,8 @@ export function SubtitleWorkspace({
 
           {/* Pagination Controls */}
           {filteredEntries.length > 0 && (
-            <div className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 px-4 py-3 shadow-xs flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-              <div className="text-xs text-slate-500 dark:text-slate-400">
+            <div className="bg-white dark:bg-zinc-900 rounded-lg border border-zinc-200 dark:border-zinc-800 px-4 py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+              <div className="text-xs text-zinc-500 dark:text-zinc-400 tabular-nums">
                 {uiLang === 'ar'
                   ? `عرض ${pageStartIndex + 1}–${Math.min(
                       pageStartIndex + PAGE_SIZE,
@@ -1724,7 +1725,7 @@ export function SubtitleWorkspace({
                     type="button"
                     disabled={safeCurrentPage <= 1}
                     onClick={() => handlePageChange(safeCurrentPage - 1)}
-                    className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-xs font-semibold border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-700 disabled:opacity-40 disabled:cursor-not-allowed transition-colors"
+                    className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-md text-xs font-semibold border border-zinc-200 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-800 text-zinc-700 dark:text-zinc-200 hover:bg-zinc-100 dark:hover:bg-zinc-700 disabled:opacity-40 disabled:cursor-not-allowed transition-colors"
                   >
                     <ChevronLeft className="w-3.5 h-3.5 rtl:rotate-180" />
                     <span>{uiLang === 'ar' ? 'السابق' : 'Prev'}</span>
@@ -1734,7 +1735,7 @@ export function SubtitleWorkspace({
                     pageItem === 'ellipsis' ? (
                       <span
                         key={`ellipsis-${idx}`}
-                        className="px-2 text-xs text-slate-400 select-none"
+                        className="px-2 text-xs text-zinc-400 select-none"
                       >
                         ...
                       </span>
@@ -1744,10 +1745,10 @@ export function SubtitleWorkspace({
                         type="button"
                         onClick={() => handlePageChange(pageItem)}
                         aria-current={pageItem === safeCurrentPage ? 'page' : undefined}
-                        className={`min-w-8 px-2.5 py-1.5 rounded-lg text-xs font-semibold transition-colors ${
+                        className={`min-w-8 px-2.5 py-1.5 rounded-md font-mono tabular-nums text-xs font-semibold transition-colors ${
                           pageItem === safeCurrentPage
-                            ? 'bg-indigo-600 text-white shadow-xs'
-                            : 'bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700'
+                            ? 'bg-sky-600 text-white dark:bg-sky-500 dark:text-zinc-950'
+                            : 'bg-zinc-100 dark:bg-zinc-800 text-zinc-700 dark:text-zinc-300 hover:bg-zinc-200 dark:hover:bg-zinc-700'
                         }`}
                       >
                         {pageItem}
@@ -1759,7 +1760,7 @@ export function SubtitleWorkspace({
                     type="button"
                     disabled={safeCurrentPage >= totalPages}
                     onClick={() => handlePageChange(safeCurrentPage + 1)}
-                    className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-xs font-semibold border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-700 disabled:opacity-40 disabled:cursor-not-allowed transition-colors"
+                    className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-md text-xs font-semibold border border-zinc-200 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-800 text-zinc-700 dark:text-zinc-200 hover:bg-zinc-100 dark:hover:bg-zinc-700 disabled:opacity-40 disabled:cursor-not-allowed transition-colors"
                   >
                     <span>{uiLang === 'ar' ? 'التالي' : 'Next'}</span>
                     <ChevronRight className="w-3.5 h-3.5 rtl:rotate-180" />
