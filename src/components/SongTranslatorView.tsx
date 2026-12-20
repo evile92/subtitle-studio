@@ -221,6 +221,7 @@ export function SongTranslatorView({
       ? 'rtl'
       : 'ltr'
     : 'rtl';
+  const putTranslationOnLeft = sourceDir === 'rtl' && targetDir === 'ltr';
 
   const handleLoadSample = () => {
     setInputTab('paste');
@@ -1470,7 +1471,7 @@ export function SongTranslatorView({
                       <div className="text-[11px] font-medium text-zinc-500 dark:text-zinc-400">
                         {s.analysisCard.genre}
                       </div>
-                      <div className="mt-1 text-xs sm:text-sm font-medium text-zinc-900 dark:text-zinc-100">
+                      <div dir="auto" className="mt-1 text-xs sm:text-sm font-medium text-zinc-900 dark:text-zinc-100">
                         {activeJob.contextProfile.detectedGenre}
                       </div>
                     </div>
@@ -1478,7 +1479,7 @@ export function SongTranslatorView({
                       <div className="text-[11px] font-medium text-zinc-500 dark:text-zinc-400">
                         {s.analysisCard.tone}
                       </div>
-                      <div className="mt-1 text-xs sm:text-sm font-medium text-zinc-900 dark:text-zinc-100">
+                      <div dir="auto" className="mt-1 text-xs sm:text-sm font-medium text-zinc-900 dark:text-zinc-100">
                         {activeJob.contextProfile.emotionalTone}
                       </div>
                     </div>
@@ -1486,7 +1487,7 @@ export function SongTranslatorView({
                       <div className="text-[11px] font-medium text-zinc-500 dark:text-zinc-400">
                         {s.analysisCard.speaker}
                       </div>
-                      <div className="mt-1 text-xs sm:text-sm font-medium text-zinc-900 dark:text-zinc-100">
+                      <div dir="auto" className="mt-1 text-xs sm:text-sm font-medium text-zinc-900 dark:text-zinc-100">
                         {activeJob.contextProfile.speakerAndAddressee}
                       </div>
                     </div>
@@ -1496,7 +1497,7 @@ export function SongTranslatorView({
                     <div className="text-[11px] font-medium text-zinc-500 dark:text-zinc-400">
                       {s.analysisCard.theme}
                     </div>
-                    <p className="mt-1 text-xs sm:text-sm text-zinc-800 dark:text-zinc-200 leading-relaxed">
+                    <p dir="auto" className="mt-1 text-xs sm:text-sm text-zinc-800 dark:text-zinc-200 leading-relaxed">
                       {activeJob.contextProfile.themeAndStory}
                     </p>
                   </div>
@@ -1521,7 +1522,7 @@ export function SongTranslatorView({
                               <span className="font-medium text-zinc-700 dark:text-zinc-300">
                                 {s.analysisCard.intendedMeaning}:
                               </span>{' '}
-                              {m.intendedMeaning}
+                              <bdi dir="auto">{m.intendedMeaning}</bdi>
                             </p>
                           </div>
                         ))}
@@ -1600,7 +1601,35 @@ export function SongTranslatorView({
           </div>
 
           {/* Interactive Stanza-by-Stanza Lyrics Editor */}
-          <div className="rounded-lg border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 divide-y divide-zinc-200/80 dark:divide-zinc-800">
+          <div className="rounded-lg border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 divide-y divide-zinc-200/80 dark:divide-zinc-800 overflow-hidden">
+            {editorLayout === 'side' && (
+              <div
+                dir="ltr"
+                className="hidden md:grid grid-cols-12 gap-4 px-4 py-2 bg-zinc-50/80 dark:bg-zinc-950/70 text-[11px] font-semibold text-zinc-500 dark:text-zinc-400"
+              >
+                <div
+                  dir={sourceDir}
+                  className={
+                    putTranslationOnLeft
+                      ? 'col-span-5 order-2 pl-4 border-l border-zinc-200/80 dark:border-zinc-800/80 text-start'
+                      : 'col-span-5 order-1 pr-4 border-r border-zinc-200/80 dark:border-zinc-800/80 text-start'
+                  }
+                >
+                  {s.editor.originalCol}
+                </div>
+                <div
+                  dir={targetDir}
+                  className={
+                    putTranslationOnLeft
+                      ? 'col-span-7 order-1 text-start'
+                      : 'col-span-7 order-2 text-start'
+                  }
+                >
+                  {s.editor.translationCol}
+                </div>
+              </div>
+            )}
+
             {activeJob.lines.map((line) => {
               if (line.kind === 'blank') {
                 return (
@@ -1631,6 +1660,7 @@ export function SongTranslatorView({
               return (
                 <div key={line.index} className="px-3.5 sm:px-4 py-3 space-y-2">
                   <div
+                    dir={editorLayout === 'side' ? 'ltr' : undefined}
                     className={
                       editorLayout === 'side'
                         ? 'grid grid-cols-1 md:grid-cols-12 gap-2.5 md:gap-4 items-start'
@@ -1639,9 +1669,12 @@ export function SongTranslatorView({
                   >
                     {/* Line Meta + Original Lyric */}
                     <div
+                      dir={sourceDir}
                       className={
                         editorLayout === 'side'
-                          ? 'md:col-span-5 flex items-start gap-2.5 min-w-0'
+                          ? putTranslationOnLeft
+                            ? 'md:col-span-5 md:order-2 md:pl-4 md:border-l border-zinc-200/80 dark:border-zinc-800/80 flex items-start gap-2.5 min-w-0'
+                            : 'md:col-span-5 md:order-1 md:pr-4 md:border-r border-zinc-200/80 dark:border-zinc-800/80 flex items-start gap-2.5 min-w-0'
                           : 'flex items-start gap-2.5 min-w-0'
                       }
                     >
@@ -1657,7 +1690,7 @@ export function SongTranslatorView({
                       </div>
                       <p
                         dir={sourceDir}
-                        className="text-sm text-zinc-700 dark:text-zinc-300 leading-relaxed min-w-0 flex-1"
+                        className="text-sm text-zinc-700 dark:text-zinc-300 leading-relaxed min-w-0 flex-1 text-start"
                       >
                         {line.originalText}
                       </p>
@@ -1665,9 +1698,12 @@ export function SongTranslatorView({
 
                     {/* Editable Translation + Inline Controls */}
                     <div
+                      dir={targetDir}
                       className={
                         editorLayout === 'side'
-                          ? 'md:col-span-7 flex flex-col gap-1.5 min-w-0'
+                          ? putTranslationOnLeft
+                            ? 'md:col-span-7 md:order-1 flex flex-col gap-1.5 min-w-0'
+                            : 'md:col-span-7 md:order-2 flex flex-col gap-1.5 min-w-0'
                           : 'flex flex-col gap-1.5 min-w-0 ps-8'
                       }
                     >
