@@ -63,6 +63,7 @@ import { ProgressTracker } from '@/components/ProgressTracker';
 import { SubtitleWorkspace } from '@/components/SubtitleWorkspace';
 import { RecentHistory } from '@/components/RecentHistory';
 import { SubtitleSyncTool } from '@/components/SubtitleSyncTool';
+import { SongTranslatorView } from '@/components/SongTranslatorView';
 import { SettingsModal } from '@/components/SettingsModal';
 import { PrivacyModal } from '@/components/PrivacyModal';
 
@@ -70,7 +71,7 @@ export default function HomePage() {
   const { uiLang, t } = useApp();
 
   const [activeView, setActiveView] = useState<
-    'dashboard' | 'progress' | 'workspace' | 'history' | 'sync'
+    'dashboard' | 'progress' | 'workspace' | 'history' | 'sync' | 'songs'
   >('dashboard');
 
   // Step 1: Uploaded SRT file state
@@ -991,6 +992,14 @@ export default function HomePage() {
                 setActiveView('dashboard');
               }
             }}
+          />
+        )}
+
+        {/* VIEW 6: DEDICATED SONG LYRICS TRANSLATOR */}
+        {activeView === 'songs' && (
+          <SongTranslatorView
+            aiConfig={aiConfig}
+            onOpenSettings={() => setSettingsOpen(true)}
           />
         )}
       </main>

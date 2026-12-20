@@ -15,11 +15,12 @@ import {
   Menu,
   X,
   Clock,
+  Music,
 } from 'lucide-react';
 import { useApp, ThemeMode } from '@/context/AppContext';
 import { ServerAIConfigState } from '@/lib/ai/types';
 
-type NavView = 'dashboard' | 'progress' | 'workspace' | 'history' | 'sync';
+type NavView = 'dashboard' | 'progress' | 'workspace' | 'history' | 'sync' | 'songs';
 
 interface NavbarProps {
   activeView: NavView;
@@ -93,6 +94,19 @@ export function Navbar({
           >
             <Subtitles className="w-4 h-4 shrink-0" strokeWidth={1.75} />
             <span className="whitespace-nowrap">{t.nav.dashboard}</span>
+          </button>
+
+          <button
+            type="button"
+            onClick={() => onNavigate('songs')}
+            className={`flex items-center gap-1.5 px-3 py-1 rounded-md text-xs sm:text-sm font-medium whitespace-nowrap shrink-0 transition-colors ${
+              activeView === 'songs'
+                ? 'bg-white dark:bg-zinc-800 text-zinc-900 dark:text-sky-400 shadow-2xs'
+                : 'text-zinc-600 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-200'
+            }`}
+          >
+            <Music className="w-4 h-4 shrink-0" strokeWidth={1.75} />
+            <span className="whitespace-nowrap">{t.nav.songs}</span>
           </button>
 
           {hasActiveJob && (
@@ -252,6 +266,22 @@ export function Navbar({
           >
             <Subtitles className="w-4 h-4" strokeWidth={1.75} />
             <span>{t.nav.dashboard}</span>
+          </button>
+
+          <button
+            type="button"
+            onClick={() => {
+              onNavigate('songs');
+              setMobileMenuOpen(false);
+            }}
+            className={`w-full flex items-center gap-2.5 px-3 py-2 rounded-md text-sm font-medium ${
+              activeView === 'songs'
+                ? 'bg-sky-500/10 text-sky-700 dark:text-sky-400'
+                : 'text-zinc-700 dark:text-zinc-300'
+            }`}
+          >
+            <Music className="w-4 h-4" strokeWidth={1.75} />
+            <span>{t.nav.songs}</span>
           </button>
 
           {hasActiveJob && (

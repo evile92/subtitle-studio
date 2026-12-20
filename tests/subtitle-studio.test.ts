@@ -72,6 +72,26 @@ import {
   saveClientJob,
 } from '@/lib/storage/client-job-store';
 import type { TranslationJob, TranslationPreferencesConfig } from '@/types/subtitle';
+import type { SongJob, SongPreferencesConfig } from '@/types/song';
+import {
+  detectSongInputFormat,
+  parseLrcLyrics,
+  parsePlainLyrics,
+  parseSrtLyrics,
+  parseSongInput,
+} from '@/lib/songs/parser';
+import {
+  formatSongAsLrc,
+  formatSongAsSrt,
+  formatSongAsText,
+} from '@/lib/songs/formatter';
+import { buildSongTranslationPrompts } from '@/lib/songs/prompts';
+import {
+  analyzeSongStateless,
+  proofreadSongStateless,
+  regenerateSongLineStateless,
+  translateSongLinesStateless,
+} from '@/lib/songs/engine';
 import {
   applyLinearTransform,
   decodeSubtitleBytes,
@@ -1984,5 +2004,350 @@ I'm fine.
       const props = req.responseSchema.properties as Record<string, unknown>;
       assert.ok(props && 'translations' in props);
     }
+  });
+});
+
+describe('Song Translation Engine', () => {
+  const BASE_SONG_PREFS: SongPreferencesConfig = {
+    style: 'poetic_balanced',
+    includeExplanations: false,
+    preserveProfanity: true,
+    unifyRefrains: true,
+  };
+
+  it('parses plain lyrics with section headers and collapsed blank stanza dividers', () => {
+    const raw = `
+
+[Verse 1]
+Line one here
+Line two here
+
+
+[Chorus]
+Repeat me forever
+Repeat me again
+
+`;
+    assert.equal(detectSongInputFormat(raw), 'plain');
+    const { lines } = parsePlainLyrics(raw);
+    assert.equal(lines[0].kind, 'section');
+    assert.equal(lines[0].sectionName, 'Verse 1');
+    assert.equal(lines[1].kind, 'lyric');
+    assert.equal(lines[1].sectionName, 'Verse 1');
+    assert.equal(lines[3].kind, 'blank');
+    assert.equal(lines[4].kind, 'section');
+    assert.equal(lines[4].sectionName, 'Chorus');
+    assert.equal(lines[5].sectionName, 'Chorus');
+    assert.equal(lines.filter((l) => l.kind === 'lyric').length, 4);
+  });
+
+  it('parses LRC metadata and expands multi-timestamp chorus lines chronologically', () => {
+    const raw = `[ti:Night Drive]
+[ar:Demo Artist]
+[al:City Lights]
+[offset:0]
+[00:10.50]First verse line
+[00:25.00][01:05.25]Repeated chorus line
+[00:40.00]
+[00:45.10]Second verse line`;
+
+    assert.equal(detectSongInputFormat(raw, 'night.lrc'), 'lrc');
+    const parsed = parseLrcLyrics(raw);
+    assert.equal(parsed.title, 'Night Drive');
+    assert.equal(parsed.artist, 'Demo Artist');
+    assert.equal(parsed.album, 'City Lights');
+    assert.equal(parsed.lines.length, 4);
+    assert.deepEqual(
+      parsed.lines.map((l) => l.originalText),
+      [
+        'First verse line',
+        'Repeated chorus line',
+        'Second verse line',
+        'Repeated chorus line',
+      ]
+    );
+    assert.ok((parsed.lines[0].startMs ?? 0) < (parsed.lines[1].startMs ?? 0));
+    assert.ok((parsed.lines[2].startMs ?? 0) < (parsed.lines[3].startMs ?? 0));
+
+    const songJob: SongJob = {
+      id: 'song_lrc_test',
+      title: parsed.title || 'Night Drive',
+      artist: parsed.artist,
+      inputFormat: 'lrc',
+      sourceLanguage: 'en',
+      targetLanguage: 'ar',
+      arabicDialect: 'msa',
+      preferences: BASE_SONG_PREFS,
+      lines: parsed.lines.map((l) => ({ ...l, translatedText: `ترجمة: ${l.originalText}` })),
+      lyricLineCount: parsed.lines.length,
+      status: 'completed',
+      createdAt: new Date().toISOString(),
+      updatedAt: new Date().toISOString(),
+    };
+    const lrcOut = formatSongAsLrc(songJob, 'translated');
+    assert.ok(lrcOut.includes('[ti:Night Drive]'));
+    assert.ok(lrcOut.includes('[ar:Demo Artist]'));
+    assert.ok(lrcOut.includes('[00:25.00]ترجمة: Repeated chorus line'));
+    assert.ok(lrcOut.includes('[01:05.25]ترجمة: Repeated chorus line'));
+  });
+
+  it('parses SRT lyrics and exports valid SRT with Arabic RTL marks and Western digits', () => {
+    const rawSrt = `1
+00:00:05,000 --> 00:00:08,500
+♪ Walking through the rain ♪
+
+2
+00:00:09,000 --> 00:00:12,000
+Waiting for 2025`;
+
+    const parsed = parseSrtLyrics(rawSrt, 'track.srt');
+    assert.equal(parsed.isValid, true);
+    assert.equal(parsed.lines.length, 2);
+    assert.equal(parsed.lines[0].originalText, 'Walking through the rain');
+    assert.equal(parsed.lines[0].srtStart, '00:00:05,000');
+    assert.equal(parsed.lines[0].srtEnd, '00:00:08,500');
+
+    const songJob: SongJob = {
+      id: 'song_srt_test',
+      title: 'Rain',
+      inputFormat: 'srt',
+      sourceLanguage: 'en',
+      targetLanguage: 'ar',
+      arabicDialect: 'msa',
+      preferences: BASE_SONG_PREFS,
+      lines: [
+        { ...parsed.lines[0], translatedText: 'أسير تحت المطر...' },
+        { ...parsed.lines[1], translatedText: 'بانتظار عام ٢٠٢٥.' },
+      ],
+      lyricLineCount: 2,
+      status: 'completed',
+      createdAt: new Date().toISOString(),
+      updatedAt: new Date().toISOString(),
+    };
+
+    const srtOut = formatSongAsSrt(songJob, 'translated');
+    assert.ok(srtOut.includes('00:00:05,000 --> 00:00:08,500'));
+    assert.ok(srtOut.includes('00:00:09,000 --> 00:00:12,000'));
+    assert.ok(srtOut.includes('\u200F'), 'Expected RTL mark on Arabic SRT output');
+    assert.ok(srtOut.includes('2025'), 'Expected Western digits normalized from Eastern Arabic-Indic');
+    assert.ok(!srtOut.includes('٢٠٢٥'));
+  });
+
+  it('formats plain text in translated and bilingual modes with optional explanations', () => {
+    const { lines } = parsePlainLyrics('[Chorus]\nBurn the bridges\nChase the sun');
+    const songJob: SongJob = {
+      id: 'song_txt_test',
+      title: 'Bridges',
+      inputFormat: 'plain',
+      sourceLanguage: 'en',
+      targetLanguage: 'ar',
+      arabicDialect: 'msa',
+      preferences: { ...BASE_SONG_PREFS, includeExplanations: true },
+      lines: lines.map((l) => {
+        if (l.kind !== 'lyric') return l;
+        if (l.originalText === 'Burn the bridges') {
+          return {
+            ...l,
+            translatedText: 'لا أترك طريقاً للعودة',
+            explanation: 'تعبير مجازي يعني قطع كل سبل الرجوع للماضي.',
+          };
+        }
+        return { ...l, translatedText: 'أطارد الشمس' };
+      }),
+      lyricLineCount: 2,
+      status: 'completed',
+      createdAt: new Date().toISOString(),
+      updatedAt: new Date().toISOString(),
+    };
+
+    const translatedOnly = formatSongAsText(songJob, 'translated', { includeExplanations: false });
+    assert.ok(translatedOnly.includes('[Chorus]'));
+    assert.ok(translatedOnly.includes('لا أترك طريقاً للعودة'));
+    assert.ok(!translatedOnly.includes('Burn the bridges'));
+    assert.ok(!translatedOnly.includes('تعبير مجازي'));
+
+    const bilingualWithNotes = formatSongAsText(songJob, 'bilingual', { includeExplanations: true });
+    assert.ok(bilingualWithNotes.includes('Burn the bridges\nلا أترك طريقاً للعودة'));
+    assert.ok(bilingualWithNotes.includes('(تعبير مجازي يعني قطع كل سبل الرجوع للماضي.)'));
+  });
+
+  it('toggles explanation instructions strictly based on includeExplanations and includes dialect rules', () => {
+    const parsed = parseSongInput('[Chorus]\nWe broke the mold');
+
+    const offPrompt = buildSongTranslationPrompts({
+      targetLines: parsed.lines.filter((l) => l.kind === 'lyric'),
+      fullLines: parsed.lines,
+      sourceLanguage: 'en',
+      targetLanguage: 'ar',
+      arabicDialect: 'egyptian',
+      preferences: { ...BASE_SONG_PREFS, includeExplanations: false, unifyRefrains: true },
+    });
+    assert.ok(offPrompt.systemPrompt.includes('DO NOT generate any "explanation" field'));
+    assert.ok(offPrompt.systemPrompt.includes('Egyptian Colloquial Arabic'));
+    assert.ok(offPrompt.systemPrompt.includes('REFRAIN UNITY'));
+
+    const onPrompt = buildSongTranslationPrompts({
+      targetLines: parsed.lines.filter((l) => l.kind === 'lyric'),
+      fullLines: parsed.lines,
+      sourceLanguage: 'en',
+      targetLanguage: 'ar',
+      arabicDialect: 'msa',
+      preferences: { ...BASE_SONG_PREFS, includeExplanations: true },
+    });
+    assert.ok(onPrompt.systemPrompt.includes('MEANING NOTES (ENABLED)'));
+    assert.ok(onPrompt.systemPrompt.includes('Contemporary Modern Standard Arabic'));
+  });
+
+  it('runs analyze -> translate -> proofread -> regenerate with 1-to-1 line alignment and refrain unity', async () => {
+    const parsed = parsePlainLyrics(`[Verse 1]
+Cold city lights burn low
+[Chorus]
+We still chase the dawn
+[Verse 2]
+Empty streets know my name
+[Chorus]
+We still chase the dawn`);
+
+    const mockAdapter: AIProviderAdapter = {
+      provider: 'gemini',
+      model: 'mock-song-model',
+      isConfigured: () => true,
+      getMissingConfigMessage: () => '',
+      async generateText() {
+        return { content: '', provider: 'gemini', model: 'mock-song-model' };
+      },
+      async generateStructured<T>(
+        req: AIGenerateRequest,
+        schema: z.ZodType<T>
+      ): Promise<{ data: T; provider: 'gemini'; model: string }> {
+        if (req.systemPrompt.includes('Analyze') || req.userPrompt.includes('Analyze the song')) {
+          return {
+            data: schema.parse({
+              genre: 'Indie Pop',
+              theme: 'Longing for hope after loss',
+              tone: 'Bittersweet',
+              speaker: 'Male narrator addressing a former lover',
+              metaphors: [
+                {
+                  expression: 'chase the dawn',
+                  lines: [3, 7],
+                  type: 'metaphor',
+                  meaning: 'Hold on to hope for a better tomorrow',
+                  approach: 'Poetic Arabic metaphor',
+                },
+              ],
+              choruses: [
+                {
+                  line: 'We still chase the dawn',
+                  lines: [3, 7],
+                  translation: 'ما زلنا نطارد الفجر',
+                },
+              ],
+            }),
+            provider: 'gemini',
+            model: 'mock-song-model',
+          };
+        }
+
+        if (req.systemPrompt.includes('Senior Song Translation Editor')) {
+          return {
+            data: schema.parse({
+              fixes: [
+                {
+                  index: 5,
+                  translatedText: 'الشوارع الخالية تحفظ اسمي',
+                  reason: 'More poetic wording',
+                },
+              ],
+            }),
+            provider: 'gemini',
+            model: 'mock-song-model',
+          };
+        }
+
+        if (req.systemPrompt.includes('alternative renderings for a single lyric line')) {
+          return {
+            data: schema.parse({
+              translatedText: 'أضواء المدينة الباردة تخفت',
+              alternatives: [
+                'تخفت أنوار المدينة الباردة',
+                'أنوار المدينة الباردِ تخبو',
+                'تتلاشى أضواء المدينة الباردة',
+              ],
+              explanation: 'صياغة أكثر شاعرية.',
+            }),
+            provider: 'gemini',
+            model: 'mock-song-model',
+          };
+        }
+
+        // Translation response intentionally returns slightly drifted second chorus to verify refrain unity
+        return {
+          data: schema.parse({
+            translations: [
+              { index: 2, translatedText: 'تخفت أضواء المدينة الباردة' },
+              { index: 4, translatedText: 'ما زلنا نطارد الفجر' },
+              { index: 6, translatedText: 'الشوارع الفارغة تعرف اسمي' },
+              { index: 8, translatedText: 'لا نزال نلاحق الصبح' },
+            ],
+          }),
+          provider: 'gemini',
+          model: 'mock-song-model',
+        };
+      },
+    };
+
+    const analyzed = await analyzeSongStateless({
+      lines: parsed.lines,
+      title: 'Dawn',
+      sourceLanguage: 'en',
+      targetLanguage: 'ar',
+      arabicDialect: 'msa',
+      preferences: BASE_SONG_PREFS,
+      aiAdapter: mockAdapter,
+    });
+    assert.equal(analyzed.contextProfile.detectedGenre, 'Indie Pop');
+    assert.equal(analyzed.contextProfile.refrains.length, 1);
+
+    const translated = await translateSongLinesStateless({
+      lines: parsed.lines,
+      contextProfile: analyzed.contextProfile,
+      sourceLanguage: 'en',
+      targetLanguage: 'ar',
+      arabicDialect: 'msa',
+      preferences: BASE_SONG_PREFS,
+      aiAdapter: mockAdapter,
+    });
+
+    const chorusLines = translated.lines.filter(
+      (l) => l.kind === 'lyric' && l.originalText === 'We still chase the dawn'
+    );
+    assert.equal(chorusLines.length, 2);
+    assert.equal(chorusLines[0].translatedText, chorusLines[1].translatedText);
+    assert.equal(chorusLines[0].explanation, undefined);
+
+    const proofread = await proofreadSongStateless({
+      lines: translated.lines,
+      contextProfile: analyzed.contextProfile,
+      sourceLanguage: 'en',
+      targetLanguage: 'ar',
+      arabicDialect: 'msa',
+      preferences: BASE_SONG_PREFS,
+      aiAdapter: mockAdapter,
+    });
+    assert.ok(proofread.lines.every((l) => l.kind !== 'lyric' || Boolean(l.translatedText)));
+
+    const regen = await regenerateSongLineStateless({
+      targetLine: proofread.lines[1],
+      surroundingLines: proofread.lines,
+      contextProfile: analyzed.contextProfile,
+      sourceLanguage: 'en',
+      targetLanguage: 'ar',
+      arabicDialect: 'msa',
+      preferences: BASE_SONG_PREFS,
+      aiAdapter: mockAdapter,
+    });
+    assert.equal(regen.translatedText, 'أضواء المدينة الباردة تخفت');
+    assert.equal(regen.alternatives.length, 3);
   });
 });
