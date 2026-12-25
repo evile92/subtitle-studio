@@ -813,7 +813,7 @@ export function SubtitleSyncTool({ onSendToTranslator }: SubtitleSyncToolProps =
           <div className="flex flex-wrap items-center justify-between gap-3 rounded-md bg-zinc-50 dark:bg-zinc-950/60 border border-zinc-200 dark:border-zinc-800 px-4 py-3">
             <div className="text-sm">
               <div className="font-mono font-semibold text-zinc-900 dark:text-zinc-50 break-all">
-                {source.name}
+                <bdi dir="ltr">{source.name}</bdi>
               </div>
               <div className="text-xs font-mono text-zinc-500 dark:text-zinc-400 tabular-nums">
                 {source.parsed.format.toUpperCase()} • {cues.length} {L('entries', 'مقطع')} •{' '}
@@ -1130,7 +1130,11 @@ export function SubtitleSyncTool({ onSendToTranslator }: SubtitleSyncToolProps =
                           onClick={() => setYtFineOffsetSec(0)}
                           className="px-2 py-1 rounded text-xs font-mono font-semibold text-rose-600 dark:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-950/40"
                         >
-                          {L('Reset', 'تصفير')} ({ytFineOffsetSec > 0 ? `+${ytFineOffsetSec}s` : `${ytFineOffsetSec}s`})
+                          {L('Reset', 'تصفير')} (
+                          <bdi dir="ltr">
+                            {ytFineOffsetSec > 0 ? `+${ytFineOffsetSec}s` : `${ytFineOffsetSec}s`}
+                          </bdi>
+                          )
                         </button>
                       )}
                     </div>
@@ -1189,7 +1193,7 @@ export function SubtitleSyncTool({ onSendToTranslator }: SubtitleSyncToolProps =
                             >
                               {cues.map((c, i) => (
                                 <option key={c.index} value={i}>
-                                  #{c.index} [{msToCueTimestamp(c.startMs)}] {previewText(c.text)}
+                                  {`\u2066#${c.index} [${msToCueTimestamp(c.startMs)}]\u2069 \u2068${previewText(c.text)}\u2069`}
                                 </option>
                               ))}
                             </select>
@@ -1292,7 +1296,7 @@ export function SubtitleSyncTool({ onSendToTranslator }: SubtitleSyncToolProps =
                         >
                           {cues.map((c, i) => (
                             <option key={c.index} value={i}>
-                              #{c.index} [{msToCueTimestamp(c.startMs)}] {previewText(c.text)}
+                              {`\u2066#${c.index} [${msToCueTimestamp(c.startMs)}]\u2069 \u2068${previewText(c.text)}\u2069`}
                             </option>
                           ))}
                         </select>
@@ -1511,18 +1515,16 @@ export function SubtitleSyncTool({ onSendToTranslator }: SubtitleSyncToolProps =
             <div className="space-y-4">
               {computation.transform && (
                 <div className="flex flex-wrap gap-2 text-xs font-mono tabular-nums">
-                  <span
-                    dir="ltr"
-                    className="px-2.5 py-1 rounded bg-sky-500/10 text-sky-700 dark:text-sky-300 border border-sky-500/25"
-                  >
-                    {L('Offset', 'الإزاحة')}: {computation.transform.offsetMs >= 0 ? '+' : ''}
-                    {(computation.transform.offsetMs / 1000).toFixed(3)}s
+                  <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded bg-sky-500/10 text-sky-700 dark:text-sky-300 border border-sky-500/25">
+                    <span>{L('Offset:', 'الإزاحة:')}</span>
+                    <bdi dir="ltr">
+                      {computation.transform.offsetMs >= 0 ? '+' : ''}
+                      {(computation.transform.offsetMs / 1000).toFixed(3)}s
+                    </bdi>
                   </span>
-                  <span
-                    dir="ltr"
-                    className="px-2.5 py-1 rounded bg-sky-500/10 text-sky-700 dark:text-sky-300 border border-sky-500/25"
-                  >
-                    {L('Speed factor', 'معامل السرعة')}: ×{computation.transform.scale.toFixed(5)}
+                  <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded bg-sky-500/10 text-sky-700 dark:text-sky-300 border border-sky-500/25">
+                    <span>{L('Speed factor:', 'معامل السرعة:')}</span>
+                    <bdi dir="ltr">×{computation.transform.scale.toFixed(5)}</bdi>
                   </span>
                   {computation.method === 'cadence_correlation' && (
                     <span className="px-2.5 py-1 rounded bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 border border-emerald-500/25">

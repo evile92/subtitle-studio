@@ -131,6 +131,7 @@ export function SubtitleWorkspace({
   const isSourceRtl = isRtlLanguage(
     job.detectedSourceLanguage || job.sourceLanguage
   );
+  const putTranslationOnLeft = isSourceRtl && !isTargetRtl;
 
   const warningEntriesCount = useMemo(
     () =>
@@ -954,7 +955,9 @@ export function SubtitleWorkspace({
                   className="w-full text-start px-3 py-2 rounded text-xs font-medium text-zinc-700 dark:text-zinc-200 hover:bg-zinc-100 dark:hover:bg-zinc-800 flex items-center gap-2"
                 >
                   <Download className="w-3.5 h-3.5 text-sky-500" strokeWidth={1.75} />
-                  <span>{t.actions.exportSrt} (UTF-8)</span>
+                  <span>
+                    {t.actions.exportSrt} <bdi dir="ltr">(UTF-8)</bdi>
+                  </span>
                 </button>
                 <button
                   type="button"
@@ -1030,9 +1033,13 @@ export function SubtitleWorkspace({
           <div className="flex items-start gap-3">
             <AlertTriangle className="w-5 h-5 text-amber-600 dark:text-amber-400 shrink-0 mt-0.5" strokeWidth={1.75} />
             <p className="text-xs sm:text-sm text-amber-950 dark:text-amber-200">
-              {uiLang === 'ar'
-                ? `لم تُترجم أي أسطر بعد (0 / ${job.totalEntries}). تم تعطيل التحميل مؤقتاً حتى تكتمل دفعة واحدة على الأقل لتجنب تحميل ملف غير مترجم.`
-                : `No lines have been translated yet (0 / ${job.totalEntries}). Download is disabled until at least one batch finishes so you don't export an untranslated file.`}
+              {uiLang === 'ar' ? (
+                <>
+                  لم تُترجم أي أسطر بعد (<bdi dir="ltr">0 / {job.totalEntries}</bdi>). تم تعطيل التحميل مؤقتاً حتى تكتمل دفعة واحدة على الأقل لتجنب تحميل ملف غير مترجم.
+                </>
+              ) : (
+                `No lines have been translated yet (0 / ${job.totalEntries}). Download is disabled until at least one batch finishes so you don't export an untranslated file.`
+              )}
             </p>
           </div>
           <div className="flex flex-wrap items-center gap-2 shrink-0">
@@ -1194,7 +1201,10 @@ export function SubtitleWorkspace({
                     >
                       <div className="flex flex-wrap items-center justify-between gap-2">
                         <div className="flex items-center gap-2">
-                          <span className="px-2 py-0.5 rounded text-[11px] font-semibold bg-emerald-500/10 text-emerald-800 dark:text-emerald-300">
+                          <span
+                            dir="auto"
+                            className="px-2 py-0.5 rounded text-[11px] font-semibold bg-emerald-500/10 text-emerald-800 dark:text-emerald-300"
+                          >
                             {chg.reason}
                           </span>
                           {matchingEntry && (
@@ -1230,13 +1240,26 @@ export function SubtitleWorkspace({
                         dir="ltr"
                         className="grid grid-cols-1 md:grid-cols-2 gap-3 pt-1.5 items-stretch"
                       >
-                        {/* LEFT COLUMN: ORIGINAL ENGLISH SUBTITLE */}
-                        <div className="p-2.5 rounded-md bg-zinc-50 dark:bg-zinc-950/70 border border-zinc-200/70 dark:border-zinc-800 flex flex-col justify-between text-start">
+                        {/* ORIGINAL SUBTITLE COLUMN */}
+                        <div
+                          className={`p-2.5 rounded-md bg-zinc-50 dark:bg-zinc-950/70 border border-zinc-200/70 dark:border-zinc-800 flex flex-col justify-between text-start ${
+                            putTranslationOnLeft ? 'md:order-2' : 'md:order-1'
+                          }`}
+                        >
                           <div>
-                            <span className="block text-[10px] font-bold text-zinc-500 dark:text-zinc-400 uppercase tracking-wider mb-1">
+                            <span
+                              dir={uiLang === 'ar' ? 'rtl' : 'ltr'}
+                              className="block text-[10px] font-bold text-zinc-500 dark:text-zinc-400 uppercase tracking-wider mb-1 text-start"
+                            >
                               {uiLang === 'ar'
-                                ? 'النص الأصلي (الإنجليزية)'
-                                : 'Original Subtitle (English)'}
+                                ? `النص الأصلي (${getLanguageName(
+                                    job.detectedSourceLanguage || job.sourceLanguage,
+                                    'ar'
+                                  )})`
+                                : `Original Subtitle (${getLanguageName(
+                                    job.detectedSourceLanguage || job.sourceLanguage,
+                                    'en'
+                                  )})`}
                             </span>
                             <p
                               dir={isSourceRtl ? 'rtl' : 'ltr'}
@@ -1247,16 +1270,24 @@ export function SubtitleWorkspace({
                           </div>
                         </div>
 
-                        {/* RIGHT COLUMN: ARABIC REVISED & BEFORE */}
+                        {/* REVISED & BEFORE TRANSLATION COLUMN */}
                         <div
                           dir={isTargetRtl ? 'rtl' : 'ltr'}
-                          className="space-y-2 flex flex-col justify-between text-start"
+                          className={`space-y-2 flex flex-col justify-between text-start ${
+                            putTranslationOnLeft ? 'md:order-1' : 'md:order-2'
+                          }`}
                         >
                           <div className="p-2.5 rounded-md bg-emerald-500/10 border border-emerald-500/25">
-                            <span className="block text-[10px] font-bold text-emerald-700 dark:text-emerald-300 mb-1">
+                            <span
+                              dir={uiLang === 'ar' ? 'rtl' : 'ltr'}
+                              className="block text-[10px] font-bold text-emerald-700 dark:text-emerald-300 mb-1 text-start"
+                            >
                               {uiLang === 'ar'
-                                ? 'الترجمة المصححة (العربية)'
-                                : 'Corrected Translation (Arabic)'}
+                                ? `الترجمة المصححة (${getLanguageName(job.targetLanguage, 'ar')})`
+                                : `Corrected Translation (${getLanguageName(
+                                    job.targetLanguage,
+                                    'en'
+                                  )})`}
                             </span>
                             <p
                               dir={isTargetRtl ? 'rtl' : 'ltr'}
@@ -1267,7 +1298,10 @@ export function SubtitleWorkspace({
                           </div>
 
                           <div className="p-2 rounded-md bg-rose-50/50 dark:bg-rose-950/20 border border-rose-200/50 dark:border-rose-900/40 text-[11px]">
-                            <span className="block text-[10px] font-bold text-rose-600 dark:text-rose-400 mb-0.5">
+                            <span
+                              dir={uiLang === 'ar' ? 'rtl' : 'ltr'}
+                              className="block text-[10px] font-bold text-rose-600 dark:text-rose-400 mb-0.5 text-start"
+                            >
                               {uiLang === 'ar'
                                 ? 'الترجمة قبل التدقيق:'
                                 : `${t.workspace.proofread.beforeLabel}:`}
@@ -1299,6 +1333,7 @@ export function SubtitleWorkspace({
               ...e,
               translatedText: draftEdits[e.sequence] ?? e.translatedText,
             }))}
+            sourceLanguage={job.detectedSourceLanguage || job.sourceLanguage}
             targetLanguage={job.targetLanguage}
             selectedSequence={selectedSequence}
             onSelectSequence={setSelectedSequence}
@@ -1370,13 +1405,27 @@ export function SubtitleWorkspace({
 
           <div ref={editorListTopRef} className="scroll-mt-4" />
 
-          {/* Two-Panel Column Headers (Desktop: Left = Original English, Right = Translated Arabic) */}
+          {/* Two-Panel Column Headers (Desktop: Arabic always Right, Latin/English always Left) */}
           <div
             dir="ltr"
             className="hidden lg:grid lg:grid-cols-2 gap-4 px-4 text-xs font-bold uppercase tracking-wider text-zinc-500 dark:text-zinc-400"
           >
-            <div className="text-left">{t.workspace.panels.originalHeader}</div>
-            <div className={isTargetRtl || uiLang === 'ar' ? 'text-right' : 'text-left'}>
+            <div
+              dir={uiLang === 'ar' ? 'rtl' : 'ltr'}
+              className={putTranslationOnLeft ? 'order-2 text-right' : 'order-1 text-left'}
+            >
+              {t.workspace.panels.originalHeader}
+            </div>
+            <div
+              dir={uiLang === 'ar' ? 'rtl' : 'ltr'}
+              className={
+                putTranslationOnLeft
+                  ? 'order-1 text-left'
+                  : isTargetRtl || uiLang === 'ar'
+                    ? 'order-2 text-right'
+                    : 'order-2 text-left'
+              }
+            >
               {t.workspace.panels.translatedHeader}
             </div>
           </div>
@@ -1433,19 +1482,29 @@ export function SubtitleWorkspace({
                     dir="ltr"
                     className="grid grid-cols-1 lg:grid-cols-2 gap-4 items-start"
                   >
-                    {/* LEFT PANEL: ORIGINAL SUBTITLE (Always on Left) */}
+                    {/* ORIGINAL SUBTITLE PANEL */}
                     <div
-                      dir="ltr"
-                      className="space-y-2 lg:pr-4 lg:border-r border-zinc-200/80 dark:border-zinc-800/80"
+                      dir={isSourceRtl ? 'rtl' : 'ltr'}
+                      className={
+                        putTranslationOnLeft
+                          ? 'space-y-2 lg:order-2 lg:pl-4 lg:border-l border-zinc-200/80 dark:border-zinc-800/80'
+                          : 'space-y-2 lg:order-1 lg:pr-4 lg:border-r border-zinc-200/80 dark:border-zinc-800/80'
+                      }
                     >
                       <div className="flex flex-wrap items-center justify-between gap-2">
                         <div className="flex items-center gap-2">
-                          <span className="px-2 py-0.5 rounded text-xs font-mono tabular-nums font-bold bg-zinc-100 dark:bg-zinc-800 text-zinc-800 dark:text-zinc-200 border border-zinc-200 dark:border-zinc-700">
+                          <bdi
+                            dir="ltr"
+                            className="px-2 py-0.5 rounded text-xs font-mono tabular-nums font-bold bg-zinc-100 dark:bg-zinc-800 text-zinc-800 dark:text-zinc-200 border border-zinc-200 dark:border-zinc-700"
+                          >
                             #{entry.sequence}
-                          </span>
-                          <span className="text-xs font-mono tabular-nums text-zinc-500 dark:text-zinc-400">
+                          </bdi>
+                          <bdi
+                            dir="ltr"
+                            className="text-xs font-mono tabular-nums text-zinc-500 dark:text-zinc-400"
+                          >
                             {entry.startTime} → {entry.endTime}
-                          </span>
+                          </bdi>
                         </div>
 
                         <div className="flex items-center gap-1.5">
@@ -1455,9 +1514,12 @@ export function SubtitleWorkspace({
                             </span>
                           )}
                           {entry.formattingTags.length > 0 && (
-                            <span className="px-2 py-0.5 rounded text-[11px] font-mono bg-zinc-100 dark:bg-zinc-800 text-zinc-500">
+                            <bdi
+                              dir="ltr"
+                              className="px-2 py-0.5 rounded text-[11px] font-mono bg-zinc-100 dark:bg-zinc-800 text-zinc-500"
+                            >
                               {entry.formattingTags.join(' ')}
-                            </span>
+                            </bdi>
                           )}
                         </div>
                       </div>
@@ -1470,10 +1532,14 @@ export function SubtitleWorkspace({
                       </div>
                     </div>
 
-                    {/* RIGHT PANEL: TRANSLATED SUBTITLE (Always on Right) */}
+                    {/* TRANSLATED SUBTITLE PANEL */}
                     <div
-                      dir={uiLang === 'ar' || isTargetRtl ? 'rtl' : 'ltr'}
-                      className="space-y-2"
+                      dir={uiLang === 'ar' ? 'rtl' : 'ltr'}
+                      className={
+                        putTranslationOnLeft
+                          ? 'space-y-2 lg:order-1'
+                          : 'space-y-2 lg:order-2'
+                      }
                     >
                       <div className="flex flex-wrap items-center justify-between gap-2">
                         {/* Entry Toolbar on Right in RTL */}
@@ -1548,8 +1614,10 @@ export function SubtitleWorkspace({
                           )}
                           {hasWarning && (
                             <span className="px-2 py-0.5 rounded text-[10px] font-bold uppercase bg-amber-500/15 text-amber-800 dark:text-amber-300 flex items-center gap-1">
-                              <AlertTriangle className="w-3 h-3" strokeWidth={1.75} />
-                              {entry.warnings?.[0] || t.workspace.entryActions.warningBadge}
+                              <AlertTriangle className="w-3 h-3 shrink-0" strokeWidth={1.75} />
+                              <bdi dir="auto">
+                                {entry.warnings?.[0] || t.workspace.entryActions.warningBadge}
+                              </bdi>
                             </span>
                           )}
                         </div>
@@ -1628,7 +1696,9 @@ export function SubtitleWorkspace({
                         <div className="p-2.5 rounded-md bg-rose-50 dark:bg-rose-950/40 border border-rose-200 dark:border-rose-800/80 text-xs text-rose-700 dark:text-rose-300 flex flex-wrap items-center justify-between gap-2">
                           <div className="flex items-start gap-2 min-w-0 flex-1">
                             <AlertTriangle className="w-3.5 h-3.5 text-rose-600 dark:text-rose-400 shrink-0 mt-0.5" />
-                            <span className="break-words">{regenErrorBySeq[entry.sequence]}</span>
+                            <span dir="auto" className="break-words">
+                              {regenErrorBySeq[entry.sequence]}
+                            </span>
                           </div>
                           <div className="flex items-center gap-2 shrink-0">
                             {onOpenSettings &&
@@ -1779,6 +1849,7 @@ export function SubtitleWorkspace({
             ...e,
             translatedText: draftEdits[e.sequence] ?? e.translatedText,
           }))}
+          sourceLanguage={job.detectedSourceLanguage || job.sourceLanguage}
           targetLanguage={job.targetLanguage}
           selectedSequence={selectedSequence}
           onSelectSequence={setSelectedSequence}
@@ -1791,6 +1862,8 @@ export function SubtitleWorkspace({
           contextProfile={job.contextProfile}
           glossary={job.glossary}
           onUpdateGlossary={handleUpdateGlossary}
+          sourceLanguage={job.detectedSourceLanguage || job.sourceLanguage}
+          targetLanguage={job.targetLanguage}
         />
       )}
 

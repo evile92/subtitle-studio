@@ -97,27 +97,35 @@ function SettingsModalContent({
     aiConfig?.availableModels?.[provider] || DEFAULT_MODELS[provider] || [];
 
   const providerKeyLinks: Partial<
-    Record<AIProviderType, { url: string; enLabel: string; arLabel: string }>
+    Record<
+      AIProviderType,
+      { url: string; domain: string; name: string; arHint?: string; enLabel: string }
+    >
   > = {
     gemini: {
       url: 'https://aistudio.google.com/apikey',
+      domain: 'aistudio.google.com',
+      name: 'Gemini',
+      arHint: 'مجاني، نحو دقيقة واحدة',
       enLabel: 'Get a free Gemini key at aistudio.google.com (~1 min)',
-      arLabel: 'احصل على مفتاح Gemini مجاني من aistudio.google.com (~دقيقة واحدة)',
     },
     deepseek: {
       url: 'https://platform.deepseek.com/api_keys',
+      domain: 'platform.deepseek.com',
+      name: 'DeepSeek',
       enLabel: 'Get a DeepSeek key at platform.deepseek.com',
-      arLabel: 'احصل على مفتاح DeepSeek من platform.deepseek.com',
     },
     openai: {
       url: 'https://platform.openai.com/api-keys',
+      domain: 'platform.openai.com',
+      name: 'OpenAI',
       enLabel: 'Get an OpenAI key at platform.openai.com',
-      arLabel: 'احصل على مفتاح OpenAI من platform.openai.com',
     },
     anthropic: {
       url: 'https://console.anthropic.com/settings/keys',
+      domain: 'console.anthropic.com',
+      name: 'Claude',
       enLabel: 'Get a Claude key at console.anthropic.com',
-      arLabel: 'احصل على مفتاح Claude من console.anthropic.com',
     },
   };
   const activeKeyLink = providerKeyLinks[provider];
@@ -257,14 +265,21 @@ function SettingsModalContent({
                 uiLang === 'ar' ? (
                   <div className="flex flex-wrap items-center justify-between gap-2">
                     <span>المزود النشط ومفتاح الاتصال:</span>
-                    <bdi dir="ltr" className="font-mono text-[11px]">
-                      <strong>{aiConfig.provider.toUpperCase()}</strong> ({aiConfig.model}) •{' '}
-                      {aiConfig.maskedKey || 'Configured'} (
-                      {aiConfig.configuredSource === 'client-browser'
-                        ? 'متصفحك الخاص'
-                        : aiConfig.configuredSource}
-                      )
-                    </bdi>
+                    <span className="inline-flex flex-wrap items-center gap-1.5 font-mono text-[11px]">
+                      <bdi dir="ltr">
+                        <strong>{aiConfig.provider.toUpperCase()}</strong> ({aiConfig.model}) •{' '}
+                        {aiConfig.maskedKey || 'Configured'}
+                      </bdi>
+                      <span>
+                        (
+                        <bdi dir="auto">
+                          {aiConfig.configuredSource === 'client-browser'
+                            ? 'متصفحك الخاص'
+                            : aiConfig.configuredSource}
+                        </bdi>
+                        )
+                      </span>
+                    </span>
                   </div>
                 ) : (
                   <span>
@@ -347,6 +362,7 @@ function SettingsModalContent({
             </label>
             <input
               type="text"
+              dir="ltr"
               value={model}
               onChange={(e) => setModel(e.target.value)}
               placeholder="e.g. deepseek-flash, deepseek-chat, or gemini-3.1-flash-lite"
@@ -377,10 +393,20 @@ function SettingsModalContent({
             <div>
               <label className="block text-xs font-bold text-zinc-700 dark:text-zinc-300 mb-1 flex items-center gap-1.5">
                 <Server className="w-3.5 h-3.5 text-sky-600 dark:text-sky-400" strokeWidth={1.75} />
-                <span>OpenAI-Compatible Base URL (OpenRouter / DeepSeek / Ollama)</span>
+                <span>
+                  {uiLang === 'ar' ? (
+                    <>
+                      رابط خادم متوافق مع{' '}
+                      <bdi dir="ltr">OpenAI (OpenRouter / DeepSeek / Ollama)</bdi>
+                    </>
+                  ) : (
+                    'OpenAI-Compatible Base URL (OpenRouter / DeepSeek / Ollama)'
+                  )}
+                </span>
               </label>
               <input
                 type="url"
+                dir="ltr"
                 value={customBaseUrl}
                 onChange={(e) => setCustomBaseUrl(e.target.value)}
                 placeholder="https://api.deepseek.com/v1 or http://localhost:11434/v1"
@@ -408,6 +434,7 @@ function SettingsModalContent({
             </label>
             <input
               type="password"
+              dir="ltr"
               value={apiKey}
               onChange={(e) => handleApiKeyChange(e.target.value)}
               placeholder={
@@ -431,7 +458,17 @@ function SettingsModalContent({
                 rel="noopener noreferrer"
                 className="mt-1.5 inline-flex items-center gap-1 text-[11px] font-semibold text-sky-600 dark:text-sky-400 hover:underline"
               >
-                <span>{uiLang === 'ar' ? activeKeyLink.arLabel : activeKeyLink.enLabel}</span>
+                <span>
+                  {uiLang === 'ar' ? (
+                    <>
+                      احصل على مفتاح <bdi dir="ltr">{activeKeyLink.name}</bdi> من{' '}
+                      <bdi dir="ltr">{activeKeyLink.domain}</bdi>
+                      {activeKeyLink.arHint ? ` (${activeKeyLink.arHint})` : ''}
+                    </>
+                  ) : (
+                    activeKeyLink.enLabel
+                  )}
+                </span>
                 <ExternalLink className="w-3 h-3 shrink-0" />
               </a>
             )}
@@ -440,7 +477,7 @@ function SettingsModalContent({
           {errorMessage && (
             <div className="p-3 rounded-md bg-rose-50 dark:bg-rose-950/50 border border-rose-200 dark:border-rose-800 text-xs text-rose-700 dark:text-rose-300 flex items-center gap-2">
               <AlertCircle className="w-4 h-4 shrink-0 text-rose-600 dark:text-rose-400" />
-              <bdi dir="ltr">{errorMessage}</bdi>
+              <bdi dir="auto">{errorMessage}</bdi>
             </div>
           )}
 

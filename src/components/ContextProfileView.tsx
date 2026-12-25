@@ -12,20 +12,29 @@ import {
   GitBranch,
 } from 'lucide-react';
 import { useApp } from '@/context/AppContext';
+import { isRtlLanguage } from '@/lib/languages';
 import { GlobalContextProfile, GlossaryItem } from '@/types/subtitle';
 
 interface ContextProfileViewProps {
   contextProfile?: GlobalContextProfile;
   glossary: GlossaryItem[];
   onUpdateGlossary: (updated: GlossaryItem[]) => Promise<void>;
+  sourceLanguage?: string;
+  targetLanguage?: string;
 }
 
 export function ContextProfileView({
   contextProfile,
   glossary,
   onUpdateGlossary,
+  sourceLanguage,
+  targetLanguage,
 }: ContextProfileViewProps) {
   const { uiLang, t } = useApp();
+  const isSourceRtl = isRtlLanguage(sourceLanguage || 'en');
+  const isTargetRtl = isRtlLanguage(targetLanguage || 'ar');
+  const putTargetOnLeft = isSourceRtl && !isTargetRtl;
+  const firstIsTarget = (uiLang === 'ar') !== putTargetOnLeft;
   const [newSource, setNewSource] = useState('');
   const [newTarget, setNewTarget] = useState('');
   const [newCategory, setNewCategory] = useState<GlossaryItem['category']>('terminology');
@@ -148,7 +157,7 @@ export function ContextProfileView({
             </div>
           )}
 
-          {/* Character Profiles & Gender Agreement Map (Arabic on Right, English on Left) */}
+          {/* Character Profiles & Gender Agreement Map (Arabic on Right, Latin/English on Left) */}
           {contextProfile.characters.length > 0 && (
             <div>
               <h4 className="text-xs sm:text-sm font-bold text-zinc-800 dark:text-zinc-200 flex items-center gap-2 mb-2.5">
@@ -165,26 +174,53 @@ export function ContextProfileView({
                       dir="ltr"
                       className="flex items-center justify-between gap-2 pb-1.5 border-b border-zinc-200/70 dark:border-zinc-800"
                     >
-                      {/* Left: English Name & Gender Badge */}
-                      <div className="flex items-center gap-1.5 min-w-0">
-                        <bdi
-                          dir="ltr"
-                          className="font-semibold text-xs sm:text-sm text-zinc-700 dark:text-zinc-300 truncate"
-                        >
-                          {char.name}
-                        </bdi>
-                        <span className="px-1.5 py-0.5 rounded text-[10px] font-mono font-semibold bg-zinc-200/80 dark:bg-zinc-800 text-zinc-700 dark:text-zinc-300">
-                          {char.gender}
-                        </span>
-                      </div>
+                      {putTargetOnLeft ? (
+                        <>
+                          {/* Left: Target Name (LTR) */}
+                          <bdi
+                            dir="ltr"
+                            className="font-bold text-sm text-sky-700 dark:text-sky-400 truncate"
+                          >
+                            {char.translatedName}
+                          </bdi>
 
-                      {/* Right: Arabic Translated Name */}
-                      <bdi
-                        dir="rtl"
-                        className="font-bold text-sm text-sky-700 dark:text-sky-400 truncate"
-                      >
-                        {char.translatedName}
-                      </bdi>
+                          {/* Right: Source Arabic Name (RTL) & Gender Badge */}
+                          <div className="flex items-center gap-1.5 min-w-0">
+                            <span className="px-1.5 py-0.5 rounded text-[10px] font-mono font-semibold bg-zinc-200/80 dark:bg-zinc-800 text-zinc-700 dark:text-zinc-300 shrink-0">
+                              {char.gender}
+                            </span>
+                            <bdi
+                              dir="rtl"
+                              className="font-semibold text-xs sm:text-sm text-zinc-700 dark:text-zinc-300 truncate"
+                            >
+                              {char.name}
+                            </bdi>
+                          </div>
+                        </>
+                      ) : (
+                        <>
+                          {/* Left: Source Name & Gender Badge */}
+                          <div className="flex items-center gap-1.5 min-w-0">
+                            <bdi
+                              dir={isSourceRtl ? 'rtl' : 'ltr'}
+                              className="font-semibold text-xs sm:text-sm text-zinc-700 dark:text-zinc-300 truncate"
+                            >
+                              {char.name}
+                            </bdi>
+                            <span className="px-1.5 py-0.5 rounded text-[10px] font-mono font-semibold bg-zinc-200/80 dark:bg-zinc-800 text-zinc-700 dark:text-zinc-300 shrink-0">
+                              {char.gender}
+                            </span>
+                          </div>
+
+                          {/* Right: Target Translated Name */}
+                          <bdi
+                            dir={isTargetRtl ? 'rtl' : 'ltr'}
+                            className="font-bold text-sm text-sky-700 dark:text-sky-400 truncate"
+                          >
+                            {char.translatedName}
+                          </bdi>
+                        </>
+                      )}
                     </div>
 
                     <p dir="auto" className="text-xs font-medium text-zinc-600 dark:text-zinc-400 text-start">
@@ -220,7 +256,7 @@ export function ContextProfileView({
                       className="flex items-center justify-between gap-2"
                     >
                       <bdi
-                        dir="ltr"
+                        dir={isSourceRtl ? 'rtl' : 'ltr'}
                         className="font-semibold text-xs sm:text-sm text-zinc-900 dark:text-zinc-50"
                       >
                         &ldquo;{nuance.originalExpression}&rdquo;
@@ -264,30 +300,53 @@ export function ContextProfileView({
           onSubmit={handleAddTerm}
           className="grid grid-cols-1 sm:grid-cols-4 gap-2.5 p-3 rounded-md bg-zinc-50 dark:bg-zinc-950/60 border border-zinc-200/80 dark:border-zinc-800"
         >
-          <input
-            type="text"
-            dir="rtl"
-            value={newTarget}
-            onChange={(e) => setNewTarget(e.target.value)}
-            placeholder={
-              uiLang === 'ar'
-                ? 'الترجمة العربية المعتمدة (مثال: إيلينا فانس)'
-                : 'Target Translation (e.g. إيلينا فانس)'
-            }
-            className="px-3 py-2 rounded-md text-xs bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-700 text-zinc-900 dark:text-zinc-50 text-right focus:outline-none focus:border-sky-500"
-          />
-          <input
-            type="text"
-            dir="ltr"
-            value={newSource}
-            onChange={(e) => setNewSource(e.target.value)}
-            placeholder={
-              uiLang === 'ar'
-                ? 'المصطلح الإنجليزي الأصلي (e.g. Elena Vance)'
-                : 'Original Term (e.g. Elena Vance)'
-            }
-            className="px-3 py-2 rounded-md text-xs bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-700 text-zinc-900 dark:text-zinc-50 text-left focus:outline-none focus:border-sky-500"
-          />
+          {(() => {
+            const targetInput = (
+              <input
+                key="target"
+                type="text"
+                dir={isTargetRtl ? 'rtl' : 'ltr'}
+                value={newTarget}
+                onChange={(e) => setNewTarget(e.target.value)}
+                placeholder={
+                  isTargetRtl
+                    ? uiLang === 'ar'
+                      ? 'الترجمة العربية المعتمدة (مثال: إيلينا فانس)'
+                      : 'Target Translation (e.g. إيلينا فانس)'
+                    : uiLang === 'ar'
+                      ? 'الترجمة المعتمدة (مثال: Elena Vance)'
+                      : 'Target Translation (e.g. Elena Vance)'
+                }
+                className={`px-3 py-2 rounded-md text-xs bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-700 text-zinc-900 dark:text-zinc-50 ${
+                  isTargetRtl ? 'text-right' : 'text-left'
+                } focus:outline-none focus:border-sky-500`}
+              />
+            );
+            const sourceInput = (
+              <input
+                key="source"
+                type="text"
+                dir={isSourceRtl ? 'rtl' : 'ltr'}
+                value={newSource}
+                onChange={(e) => setNewSource(e.target.value)}
+                placeholder={
+                  isSourceRtl
+                    ? uiLang === 'ar'
+                      ? 'المصطلح الأصلي (مثال: إيلينا فانس)'
+                      : 'Original Term (e.g. إيلينا فانس)'
+                    : uiLang === 'ar'
+                      ? 'المصطلح الأصلي (e.g. Elena Vance)'
+                      : 'Original Term (e.g. Elena Vance)'
+                }
+                className={`px-3 py-2 rounded-md text-xs bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-700 text-zinc-900 dark:text-zinc-50 ${
+                  isSourceRtl ? 'text-right' : 'text-left'
+                } focus:outline-none focus:border-sky-500`}
+              />
+            );
+            return firstIsTarget
+              ? [targetInput, sourceInput]
+              : [sourceInput, targetInput];
+          })()}
           <select
             value={newCategory}
             onChange={(e) =>
@@ -324,7 +383,7 @@ export function ContextProfileView({
           </button>
         </form>
 
-        {/* Glossary Cards: English on Left, Arabic on Right */}
+        {/* Glossary Cards: Latin/English on Left, Arabic on Right */}
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5">
           {glossary.map((item) => (
             <div
@@ -332,48 +391,97 @@ export function ContextProfileView({
               dir="ltr"
               className="p-3 rounded-md border border-zinc-200 dark:border-zinc-800 bg-zinc-50/50 dark:bg-zinc-950/40 flex items-center justify-between gap-2"
             >
-              {/* Left side: Delete button + Original English Term */}
-              <div className="flex items-center gap-2 min-w-0">
-                <button
-                  type="button"
-                  onClick={() => handleRemoveTerm(item.id)}
-                  className="p-1.5 rounded-md text-zinc-400 hover:text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-950/40 shrink-0 transition-colors"
-                  title="Remove glossary term"
-                >
-                  <Trash2 className="w-3.5 h-3.5" strokeWidth={1.75} />
-                </button>
-                <div className="min-w-0 text-left">
-                  <bdi
-                    dir="ltr"
-                    className="text-xs font-semibold text-zinc-700 dark:text-zinc-300 block truncate"
-                  >
-                    {item.sourceTerm}
-                  </bdi>
-                  <span className="text-[10px] font-mono uppercase font-semibold px-1.5 py-0.5 rounded bg-zinc-200/70 dark:bg-zinc-800 text-zinc-500 dark:text-zinc-400 inline-block mt-0.5">
-                    {item.category}
-                  </span>
-                </div>
-              </div>
+              {putTargetOnLeft ? (
+                <>
+                  {/* Left side: Delete button + Target Term (LTR) */}
+                  <div className="flex items-center gap-2 min-w-0">
+                    <button
+                      type="button"
+                      onClick={() => handleRemoveTerm(item.id)}
+                      className="p-1.5 rounded-md text-zinc-400 hover:text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-950/40 shrink-0 transition-colors"
+                      title="Remove glossary term"
+                    >
+                      <Trash2 className="w-3.5 h-3.5" strokeWidth={1.75} />
+                    </button>
+                    <div className="min-w-0 text-left">
+                      <bdi
+                        dir="ltr"
+                        className="text-xs sm:text-sm font-bold text-sky-700 dark:text-sky-400 block truncate"
+                      >
+                        {item.targetTerm}
+                      </bdi>
+                      {item.contextNotes && (
+                        <span
+                          dir="auto"
+                          className="text-[11px] text-zinc-500 block truncate max-w-[140px]"
+                        >
+                          {item.contextNotes}
+                        </span>
+                      )}
+                    </div>
+                  </div>
 
-              <span className="text-zinc-400 shrink-0">→</span>
+                  <span className="text-zinc-400 shrink-0">←</span>
 
-              {/* Right side: Arabic Translated Term */}
-              <div className="min-w-0 text-right">
-                <bdi
-                  dir="rtl"
-                  className="text-xs sm:text-sm font-bold text-sky-700 dark:text-sky-400 block truncate"
-                >
-                  {item.targetTerm}
-                </bdi>
-                {item.contextNotes && (
-                  <span
-                    dir="auto"
-                    className="text-[11px] text-zinc-500 block truncate max-w-[140px]"
-                  >
-                    {item.contextNotes}
-                  </span>
-                )}
-              </div>
+                  {/* Right side: Source Arabic Term (RTL) + Category */}
+                  <div className="min-w-0 text-right">
+                    <bdi
+                      dir="rtl"
+                      className="text-xs font-semibold text-zinc-700 dark:text-zinc-300 block truncate"
+                    >
+                      {item.sourceTerm}
+                    </bdi>
+                    <span className="text-[10px] font-mono uppercase font-semibold px-1.5 py-0.5 rounded bg-zinc-200/70 dark:bg-zinc-800 text-zinc-500 dark:text-zinc-400 inline-block mt-0.5">
+                      {item.category}
+                    </span>
+                  </div>
+                </>
+              ) : (
+                <>
+                  {/* Left side: Delete button + Original Term */}
+                  <div className="flex items-center gap-2 min-w-0">
+                    <button
+                      type="button"
+                      onClick={() => handleRemoveTerm(item.id)}
+                      className="p-1.5 rounded-md text-zinc-400 hover:text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-950/40 shrink-0 transition-colors"
+                      title="Remove glossary term"
+                    >
+                      <Trash2 className="w-3.5 h-3.5" strokeWidth={1.75} />
+                    </button>
+                    <div className="min-w-0 text-left">
+                      <bdi
+                        dir={isSourceRtl ? 'rtl' : 'ltr'}
+                        className="text-xs font-semibold text-zinc-700 dark:text-zinc-300 block truncate"
+                      >
+                        {item.sourceTerm}
+                      </bdi>
+                      <span className="text-[10px] font-mono uppercase font-semibold px-1.5 py-0.5 rounded bg-zinc-200/70 dark:bg-zinc-800 text-zinc-500 dark:text-zinc-400 inline-block mt-0.5">
+                        {item.category}
+                      </span>
+                    </div>
+                  </div>
+
+                  <span className="text-zinc-400 shrink-0">→</span>
+
+                  {/* Right side: Translated Term */}
+                  <div className="min-w-0 text-right">
+                    <bdi
+                      dir={isTargetRtl ? 'rtl' : 'ltr'}
+                      className="text-xs sm:text-sm font-bold text-sky-700 dark:text-sky-400 block truncate"
+                    >
+                      {item.targetTerm}
+                    </bdi>
+                    {item.contextNotes && (
+                      <span
+                        dir="auto"
+                        className="text-[11px] text-zinc-500 block truncate max-w-[140px]"
+                      >
+                        {item.contextNotes}
+                      </span>
+                    )}
+                  </div>
+                </>
+              )}
             </div>
           ))}
         </div>

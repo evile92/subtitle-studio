@@ -18,6 +18,7 @@ import { stripFormattingTags } from '@/lib/srt/parser';
 
 interface SubtitlePreviewProps {
   entries: SubtitleEntry[];
+  sourceLanguage?: string;
   targetLanguage: string;
   selectedSequence: number;
   onSelectSequence: (seq: number) => void;
@@ -54,6 +55,7 @@ function renderFormattedSubtitleLine(text: string): React.ReactNode {
 
 export function SubtitlePreview({
   entries,
+  sourceLanguage,
   targetLanguage,
   selectedSequence,
   onSelectSequence,
@@ -69,6 +71,7 @@ export function SubtitlePreview({
   );
   const currentEntry = entries[currentIndex] || entries[0];
   const isTargetRtl = isRtlLanguage(targetLanguage);
+  const isSourceRtl = sourceLanguage ? isRtlLanguage(sourceLanguage) : false;
 
   // Simulated playback timer advancing through entries
   useEffect(() => {
@@ -177,7 +180,10 @@ export function SubtitlePreview({
                 : 'bg-black/75 border-white/10 text-emerald-400'
             }`}
           >
-            {t.workspace.preview.cpsLabel}: {cps} CPS ({durationSec.toFixed(1)}s)
+            {t.workspace.preview.cpsLabel}:{' '}
+            <bdi dir="ltr">
+              {cps} CPS ({durationSec.toFixed(1)}s)
+            </bdi>
           </div>
         </div>
 
@@ -202,7 +208,7 @@ export function SubtitlePreview({
 
           {showOriginalBelow && (
             <div
-              dir="ltr"
+              dir={sourceLanguage ? (isSourceRtl ? 'rtl' : 'ltr') : 'auto'}
               className="max-w-[85%] px-3 py-1 rounded-md bg-black/70 text-zinc-300 text-xs sm:text-sm leading-snug"
             >
               {renderFormattedSubtitleLine(currentEntry.originalText)}

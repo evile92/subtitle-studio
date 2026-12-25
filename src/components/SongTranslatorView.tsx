@@ -923,7 +923,7 @@ export function SongTranslatorView({
                   }}
                   placeholder={s.pastePlaceholder}
                   rows={12}
-                  dir="auto"
+                  dir={rawLyrics.trim() ? 'auto' : uiLang === 'ar' ? 'rtl' : 'ltr'}
                   className="w-full rounded-md border border-zinc-200 dark:border-zinc-800 bg-zinc-50 dark:bg-zinc-950 px-3.5 py-3 text-sm text-zinc-900 dark:text-zinc-100 placeholder:text-zinc-400 dark:placeholder:text-zinc-500 focus:outline-none focus:ring-2 focus:ring-sky-500/40 focus:border-sky-500 leading-relaxed resize-y"
                 />
               </div>
@@ -1757,11 +1757,14 @@ export function SongTranslatorView({
 
                       {/* Optional Meaning Note */}
                       {showNotes && line.explanation?.trim() && (
-                        <div className="rounded-md bg-sky-50/70 dark:bg-sky-950/25 border border-sky-200/70 dark:border-sky-900/60 px-2.5 py-1.5 text-xs text-sky-900 dark:text-sky-200 flex items-start gap-1.5">
+                        <div
+                          dir={uiLang === 'ar' ? 'rtl' : 'ltr'}
+                          className="rounded-md bg-sky-50/70 dark:bg-sky-950/25 border border-sky-200/70 dark:border-sky-900/60 px-2.5 py-1.5 text-xs text-sky-900 dark:text-sky-200 flex items-start gap-1.5 text-start"
+                        >
                           <Info className="w-3.5 h-3.5 shrink-0 mt-0.5 text-sky-600 dark:text-sky-400" strokeWidth={1.75} />
                           <span>
                             <strong className="font-semibold">{s.editor.noteLabel}:</strong>{' '}
-                            {line.explanation}
+                            <bdi dir="auto">{line.explanation}</bdi>
                           </span>
                         </div>
                       )}

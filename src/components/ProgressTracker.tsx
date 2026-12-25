@@ -92,7 +92,7 @@ export function ProgressTracker({
               {t.progress.overallProgress}
             </span>
             <span className="font-mono tabular-nums text-2xl sm:text-3xl font-extrabold text-sky-600 dark:text-sky-400">
-              {job.progressPercent}%
+              <bdi dir="ltr">{job.progressPercent}%</bdi>
             </span>
           </div>
 
@@ -170,10 +170,12 @@ export function ProgressTracker({
             <span>{t.progress.translatedEntries}</span>
           </div>
           <p className="font-mono tabular-nums text-lg font-bold text-zinc-900 dark:text-zinc-50 mt-1">
-            {job.translatedCount.toLocaleString()}{' '}
-            <span className="text-sm font-normal text-zinc-400">
-              / {job.totalEntries.toLocaleString()}
-            </span>
+            <bdi dir="ltr">
+              {job.translatedCount.toLocaleString()}{' '}
+              <span className="text-sm font-normal text-zinc-400">
+                / {job.totalEntries.toLocaleString()}
+              </span>
+            </bdi>
           </p>
         </div>
 
@@ -183,11 +185,13 @@ export function ProgressTracker({
             <span>{t.progress.currentBatch}</span>
           </div>
           <p className="font-mono tabular-nums text-lg font-bold text-zinc-900 dark:text-zinc-50 mt-1">
-            {job.currentBatch}
-            <span className="text-sm font-normal text-zinc-400">
-              {' '}
-              / {job.totalBatches}
-            </span>
+            <bdi dir="ltr">
+              {job.currentBatch}
+              <span className="text-sm font-normal text-zinc-400">
+                {' '}
+                / {job.totalBatches}
+              </span>
+            </bdi>
           </p>
         </div>
       </div>
@@ -201,7 +205,7 @@ export function ProgressTracker({
               <p className="font-bold text-rose-900 dark:text-rose-200">
                 {t.progress.stages.failed}
               </p>
-              <p className="text-rose-700 dark:text-rose-300">
+              <p dir="auto" className="text-rose-700 dark:text-rose-300">
                 {job.errorMessage}
               </p>
               {isKeyOrAuthError && (

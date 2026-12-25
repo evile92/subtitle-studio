@@ -99,7 +99,9 @@ export function ValidationReportView({
               <span>{t.workspace.validation.entryCountMatch}</span>
             </div>
             <p className="font-mono tabular-nums text-sm sm:text-base font-bold text-zinc-900 dark:text-zinc-50 mt-1">
-              {report.translatedEntryCount} / {report.originalEntryCount}
+              <bdi dir="ltr">
+                {report.translatedEntryCount} / {report.originalEntryCount}
+              </bdi>
             </p>
           </div>
 
@@ -145,7 +147,9 @@ export function ValidationReportView({
               <span>{t.workspace.validation.tagsPreserved}</span>
             </div>
             <p className="font-mono tabular-nums text-sm sm:text-base font-bold text-zinc-900 dark:text-zinc-50 mt-1">
-              {report.formattingTagsPreservedCount} / {report.formattingTagsTotalCount}
+              <bdi dir="ltr">
+                {report.formattingTagsPreservedCount} / {report.formattingTagsTotalCount}
+              </bdi>
             </p>
           </div>
 
@@ -219,12 +223,18 @@ export function ValidationReportView({
                             ? t.workspace.validation.warningBadge
                             : t.workspace.validation.infoBadge}
                     </span>
-                    <span className="font-semibold text-zinc-900 dark:text-zinc-100">
+                    <span
+                      dir="auto"
+                      className="font-semibold text-zinc-900 dark:text-zinc-100"
+                    >
                       {issue.message}
                     </span>
                   </div>
                   {issue.repairDescription && (
-                    <p className="text-emerald-700 dark:text-emerald-400">
+                    <p
+                      dir="auto"
+                      className="text-emerald-700 dark:text-emerald-400"
+                    >
                       ✓ {issue.repairDescription}
                     </p>
                   )}
@@ -237,8 +247,8 @@ export function ValidationReportView({
                     className="px-3 py-1.5 rounded-md bg-white dark:bg-zinc-800 border border-zinc-200 dark:border-zinc-700 text-zinc-700 dark:text-zinc-200 hover:border-sky-500/70 font-mono tabular-nums font-semibold flex items-center gap-1 shrink-0 self-start sm:self-center transition-colors"
                   >
                     <span>
-                      {t.workspace.validation.jumpToEntry}
-                      {issue.sequence}
+                      {t.workspace.validation.jumpToEntry.replace(/\s*#$/, '')}{' '}
+                      <bdi dir="ltr">#{issue.sequence}</bdi>
                     </span>
                     <ArrowUpRight className="w-3.5 h-3.5" strokeWidth={1.75} />
                   </button>
