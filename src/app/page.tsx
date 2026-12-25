@@ -8,6 +8,7 @@ import {
   Mail,
   KeyRound,
   MonitorPlay,
+  Subtitles,
 } from 'lucide-react';
 
 function GithubIcon({ className = 'w-4 h-4' }: { className?: string }) {
@@ -741,29 +742,39 @@ export default function HomePage() {
         {/* VIEW 1: MAIN TRANSLATION WORKBENCH */}
         {activeView === 'dashboard' && (
           <div className="space-y-5">
-            {/* Compact Studio Header Strip */}
-            <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3 pb-4 border-b border-zinc-200 dark:border-zinc-800">
-              <div className="space-y-1 max-w-2xl">
-                <h1 className="text-xl sm:text-2xl font-bold tracking-tight text-zinc-900 dark:text-zinc-50">
-                  {t.hero.title}
-                </h1>
-                <p className="text-xs sm:text-sm text-zinc-500 dark:text-zinc-400">
-                  {t.hero.subtitle}
-                </p>
+            {/* Studio Header Card */}
+            <section className="relative overflow-hidden rounded-xl border border-zinc-200/90 dark:border-zinc-800 bg-white dark:bg-zinc-900 shadow-2xs transition-colors">
+              <div
+                aria-hidden="true"
+                className="h-0.5 w-full bg-gradient-to-r from-transparent via-sky-500/60 to-transparent"
+              />
+              <div className="bg-gradient-to-b from-sky-500/[0.035] via-transparent to-transparent dark:from-sky-400/[0.05] p-5 sm:p-6 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+                <div className="min-w-0 flex-1 space-y-2">
+                  <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-medium bg-sky-500/10 text-sky-700 dark:text-sky-300 border border-sky-500/20">
+                    <Subtitles className="w-3.5 h-3.5 shrink-0" strokeWidth={1.75} />
+                    <span>{t.hero.badge}</span>
+                  </div>
+                  <h1 className="text-base sm:text-lg md:text-xl lg:text-[21px] xl:text-2xl font-bold tracking-tight leading-snug text-zinc-900 dark:text-zinc-50 md:whitespace-nowrap">
+                    {t.hero.title}
+                  </h1>
+                  <p className="text-xs sm:text-sm text-zinc-600 dark:text-zinc-400 leading-relaxed max-w-3xl">
+                    {t.hero.subtitle}
+                  </p>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => handleOpenDemoSample('detective-drama')}
+                  className="inline-flex items-center justify-center gap-1.5 px-3.5 py-2.5 rounded-lg text-xs font-semibold bg-zinc-900 hover:bg-zinc-800 text-white dark:bg-zinc-800 dark:hover:bg-zinc-700 dark:text-zinc-100 border border-zinc-800 dark:border-zinc-700 transition-colors shrink-0 self-start lg:self-center"
+                >
+                  <MonitorPlay className="w-3.5 h-3.5 shrink-0 text-sky-400" strokeWidth={1.75} />
+                  <span>
+                    {uiLang === 'ar'
+                      ? 'معاينة حية جاهزة'
+                      : 'Explore Live Demo'}
+                  </span>
+                </button>
               </div>
-              <button
-                type="button"
-                onClick={() => handleOpenDemoSample('detective-drama')}
-                className="inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-md text-xs font-semibold bg-zinc-900 hover:bg-zinc-800 text-white dark:bg-zinc-800 dark:hover:bg-zinc-700 dark:text-zinc-100 border border-zinc-800 dark:border-zinc-700 transition-colors shrink-0"
-              >
-                <MonitorPlay className="w-3.5 h-3.5 shrink-0 text-sky-400" strokeWidth={1.75} />
-                <span>
-                  {uiLang === 'ar'
-                    ? 'معاينة حية جاهزة'
-                    : 'Explore Live Demo'}
-                </span>
-              </button>
-            </div>
+            </section>
 
             {/* First Step: Connect AI Key Notice when not configured */}
             {isKeyExplicitlyMissing && (
