@@ -27,6 +27,8 @@ export const metadata: Metadata = {
     'Context-aware AI subtitle translation platform for movies and TV series (.SRT), featuring full-file storyline analysis, persistent terminology glossaries, and specialized Arabic localization.',
 };
 
+const PREFS_BOOTSTRAP_SCRIPT = `(function(){try{var l=localStorage.getItem('subtitle_studio_ui_lang');var t=localStorage.getItem('subtitle_studio_theme');var lang=(l==='ar'||l==='en')?l:'en';var dark=t==='dark'||(t==='system'?window.matchMedia('(prefers-color-scheme: dark)').matches:t!=='light');var r=document.documentElement;r.lang=lang;r.dir=lang==='ar'?'rtl':'ltr';r.classList.toggle('dark',dark);r.classList.toggle('light',!dark);if(lang!=='en'){r.setAttribute('data-lang-hydrating','1');setTimeout(function(){r.removeAttribute('data-lang-hydrating');},1500);}}catch(e){}})();`;
+
 export default function RootLayout({
   children,
 }: Readonly<{
@@ -34,6 +36,9 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="en" dir="ltr" className="dark" suppressHydrationWarning>
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: PREFS_BOOTSTRAP_SCRIPT }} />
+      </head>
       <body className={`${inter.variable} ${cairo.variable} ${jetbrainsMono.variable} antialiased`}>
         <AppProvider>{children}</AppProvider>
       </body>

@@ -109,6 +109,9 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     const dir = uiLang === 'ar' ? 'rtl' : 'ltr';
     document.documentElement.lang = uiLang;
     document.documentElement.dir = dir;
+    if (uiLang === readStoredLang()) {
+      document.documentElement.removeAttribute('data-lang-hydrating');
+    }
   }, [uiLang]);
 
   // Apply theme class to documentElement
